@@ -12,7 +12,7 @@ test('guest can browse and open the account modal', async () => {
   window.scrollTo = jest.fn();
   global.fetch = jest.fn().mockRejectedValue(new Error('offline'));
   render(<App />);
-  expect(await screen.findByText('Discover local finds')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'SwipeCity' })).toBeInTheDocument();
   fireEvent.click(screen.getByText('Profile'));
   expect(await screen.findByLabelText('Email Address')).toBeInTheDocument();
 });

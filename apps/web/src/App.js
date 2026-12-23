@@ -21,6 +21,7 @@ import CloseButton from './components/CloseButton';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorScreen from './components/ErrorScreen';
 import { publishListing } from './utils/publishListing';
+import { T, badgeFor } from './theme';
 
 // Safely parse a JSON value from localStorage. `|| '{}'` only covers a MISSING
 // key, not a corrupt/truncated value — an unguarded JSON.parse in a render or
@@ -3411,7 +3412,7 @@ if (!appState.showAddItem) {
       {appState.currentMode === 'buyer' ? (
       <div style={{
         minHeight: '100vh',
-        background: '#F6F4FA',
+        background: T.ground,
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
@@ -3435,7 +3436,22 @@ if (!appState.showAddItem) {
           position: 'relative',
           minHeight: 0
         }}>
-              <header style={{ width: '100%', maxWidth: '350px', marginBottom: '12px', color: '#27213D' }}><div style={{ fontSize: '12px', fontWeight: '800', letterSpacing: '1.5px', color: '#6752B9', textTransform: 'uppercase' }}>SwipeCity</div><h1 style={{ margin: '4px 0 0', fontSize: '24px', lineHeight: '1.2', fontWeight: '800' }}>Discover local finds</h1></header>
+              <header style={{ width: '100%', maxWidth: '350px', marginBottom: '12px', background: T.ink, color: T.paper, borderRadius: '16px', padding: '10px 10px 10px 16px', boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontFamily: T.font }}>
+                <h1 style={{ margin: 0, fontSize: '22px', fontWeight: 800, letterSpacing: '-0.4px' }}>SwipeCity</h1>
+                {(() => {
+                  const cities = appState.selectedCities || [];
+                  const label = cities.length === 0 ? 'All cities' : cities.length === 1 ? cities[0] : `${cities.length} cities`;
+                  const b = badgeFor(cities[0] || 'All');
+                  return (
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '8px', height: '36px', padding: '0 12px 0 4px', borderRadius: '999px', background: T.paper, color: T.ink, fontSize: '13px', fontWeight: 700, maxWidth: '190px' }}>
+                      <span aria-hidden="true" style={{ width: '28px', height: '28px', flexShrink: 0, borderRadius: '50%', background: cities.length ? b.color : T.yellow, color: T.ink, fontSize: '14px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        {cities.length ? b.letter : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={T.ink} strokeWidth="2.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" /><circle cx="12" cy="10" r="2.5" /></svg>}
+                      </span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{label}</span>
+                    </span>
+                  );
+                })()}
+              </header>
           {currentItem ? (
             <div style={{
               position: 'relative',
@@ -3451,9 +3467,11 @@ if (!appState.showAddItem) {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  background: 'white',
+                  background: T.paper,
                   borderRadius: '20px',
-                boxShadow: '0 12px 30px rgba(35, 29, 62, 0.16)',
+                  border: `2px solid ${T.ink}`,
+                  boxSizing: 'border-box',
+                  fontFamily: T.font,
                   overflow: 'hidden',
                   cursor: 'grab',
                   transform: `translate(${appState.dragOffset.x}px, ${appState.dragOffset.y}px) rotate(${appState.dragOffset.x * 0.1}deg)`,
@@ -3478,6 +3496,7 @@ if (!appState.showAddItem) {
               >
                 <div style={{
                   height: '50%',
+                  backgroundColor: T.photo,
                   backgroundImage: `url(${currentItem.image_url})`,
                   backgroundSize: 'cover',
                   backgroundPosition: 'center',
@@ -3487,11 +3506,14 @@ if (!appState.showAddItem) {
                     position: 'absolute',
                     top: '20px',
                     left: '20px',
-                    background: 'rgba(244, 67, 54, 0.9)',
-                    color: 'white',
-                    padding: '10px 20px',
-                    borderRadius: '25px',
-                    fontWeight: 'bold',
+                    background: T.paper,
+                    color: T.ink,
+                    border: `3px solid ${T.ink}`,
+                    padding: '8px 18px',
+                    borderRadius: '12px',
+                    fontSize: '20px',
+                    fontWeight: 900,
+                    letterSpacing: '1px',
                     transform: `scale(${Math.abs(appState.dragOffset.x) > 15 && appState.dragOffset.x < 0 ? 1 : 0}) rotate(-15deg)`,
                     transition: 'transform 0.2s ease'
                   }}>
@@ -3501,11 +3523,14 @@ if (!appState.showAddItem) {
                     position: 'absolute',
                     top: '20px',
                     right: '20px',
-                    background: 'rgba(76, 175, 80, 0.9)',
-                    color: 'white',
-                    padding: '10px 20px',
-                    borderRadius: '25px',
-                    fontWeight: 'bold',
+                    background: T.yellow,
+                    color: T.ink,
+                    border: `3px solid ${T.ink}`,
+                    padding: '8px 18px',
+                    borderRadius: '12px',
+                    fontSize: '20px',
+                    fontWeight: 900,
+                    letterSpacing: '1px',
                     transform: `scale(${Math.abs(appState.dragOffset.x) > 15 && appState.dragOffset.x > 0 ? 1 : 0}) rotate(15deg)`,
                     transition: 'transform 0.2s ease'
                   }}>
@@ -3530,7 +3555,7 @@ if (!appState.showAddItem) {
                     </div>
                   )}
 
-                    <div style={{ position: 'absolute', bottom: '15px', left: '15px', background: 'rgba(0, 0, 0, 0.75)', color: 'white', padding: '6px 9px', borderRadius: '12px', fontSize: '12px', fontWeight: '600', pointerEvents: 'none', zIndex: 10 }}>Swipe photo · Scroll details</div>
+                    <div style={{ position: 'absolute', bottom: '15px', left: '15px', background: T.ink, color: T.paper, padding: '6px 10px', borderRadius: '999px', fontSize: '12px', fontWeight: 700, pointerEvents: 'none', zIndex: 10 }}>Swipe photo · Scroll details</div>
                   {/* Report Button */}
                   <button
                     onClick={(e) => {
@@ -3558,25 +3583,28 @@ if (!appState.showAddItem) {
                       position: 'absolute',
                       bottom: '15px',
                       right: '15px',
-                      background: 'rgba(255, 152, 0, 0.9)',
-                      color: 'white',
-                      border: 'none',
+                      background: T.paper,
+                      color: T.ink,
+                      border: `2px solid ${T.ink}`,
                       borderRadius: '50%',
-                      width: '40px',
-                      height: '40px',
-                      fontSize: '18px',
+                      width: '44px',
+                      height: '44px',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
                       zIndex: 10
                     }}
+                    aria-label="Report listing"
                   >
-                    ⚠️
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={T.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 21V4h11l-1.5 4L16 12H5" /></svg>
                   </button>
                 </div>
 
+                <div style={{ height: '48px', boxSizing: 'border-box', background: T.yellow, borderTop: `2px solid ${T.ink}`, borderBottom: `2px solid ${T.ink}`, padding: '0 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', color: T.ink }}>{currentItem.condition || 'Used'}</span>
+                  <span style={{ fontSize: '28px', fontWeight: 900, letterSpacing: '-1px', color: T.ink }}>${currentItem.price}</span>
+                </div>
 		<div
 		  role="region"
 		  aria-label="Listing details"
@@ -3584,13 +3612,12 @@ if (!appState.showAddItem) {
 		  onTouchStart={(e) => e.stopPropagation()}
 		  onTouchMove={(e) => e.stopPropagation()}
 		  onTouchEnd={(e) => e.stopPropagation()}
-		  style={{ padding: '20px', height: '50%', boxSizing: 'border-box', overflowY: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+		  style={{ padding: '14px 16px 16px', height: 'calc(50% - 48px)', boxSizing: 'border-box', overflowY: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
 		>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
                     <div>
-                      <h3 style={{ margin: 0, fontSize: '22px', fontWeight: '700', color: '#333' }}>{currentItem.title}</h3>
-                      <p style={{ margin: '5px 0', fontSize: '24px', fontWeight: '800', color: '#4CAF50' }}>${currentItem.price}</p>
-                      <p style={{ margin: '5px 0', fontSize: '14px', color: '#666' }}>
+                      <h3 style={{ margin: 0, fontSize: '24px', fontWeight: 800, letterSpacing: '-0.6px', lineHeight: 1.1, color: T.ink }}>{currentItem.title}</h3>
+                      <p style={{ margin: '6px 0 0', fontSize: '14px', color: T.muted }}>
                         Sold by <span 
                           onClick={() => {
                             // Find the seller from our seeded users
@@ -3619,10 +3646,13 @@ if (!appState.showAddItem) {
                             alert(`📝 Seller Profile\n\n👤 ${currentItem.seller_name}\n${currentItem.seller_rating != null ? `⭐ ${currentItem.seller_rating} rating (${currentItem.seller_reviews || 0} reviews)\n` : ''}📍 ${currentItem.city || currentItem.location || 'Location not specified'}${currentItem.verified ? '\n✅ Verified Seller' : ''}\n\n${sellerBio}`);
                           }}
                           style={{ 
-                            fontWeight: '600', 
-                            color: '#4F46E5',
+                            fontWeight: 700,
+                            color: T.ink,
                             cursor: 'pointer',
-                            textDecoration: 'underline'
+                            textDecoration: 'underline',
+                            textDecorationColor: T.yellow,
+                            textDecorationThickness: '3px',
+                            textUnderlineOffset: '3px'
                           }}
                         >{currentItem.seller_name}</span>
                       </p>
@@ -3632,19 +3662,19 @@ if (!appState.showAddItem) {
                           "Unverified" badge until a real verification flow exists. */}
                       {currentItem.verified && (
                         <div style={{
-                          background: '#4CAF50',
-                          color: 'white',
-                          padding: '4px 8px',
-                          borderRadius: '8px',
+                          background: T.ink,
+                          color: T.yellow,
+                          padding: '4px 10px',
+                          borderRadius: '999px',
                           fontSize: '12px',
-                          fontWeight: 'bold',
+                          fontWeight: 800,
                           marginBottom: '5px'
                         }}>
-                          ✓ Verified
+                          Verified
                         </div>
                       )}
                       {currentItem.seller_rating != null && (
-                        <div style={{ fontSize: '14px', color: '#666' }}>⭐ {currentItem.seller_rating} ({currentItem.seller_reviews || 0})</div>
+                        <div style={{ fontSize: '13px', fontWeight: 700, color: T.ink }}>{currentItem.seller_rating}/5 <span style={{ color: T.muted, fontWeight: 500 }}>({currentItem.seller_reviews || 0})</span></div>
                       )}
                     </div>
                   </div>
@@ -3684,9 +3714,9 @@ if (!appState.showAddItem) {
                     
                     return (
                       <div style={{
-                        background: 'linear-gradient(135deg, #f8f9ff 0%, #e8f2ff 100%)',
-                        border: '1px solid #e1e8ff',
-                        borderRadius: '12px',
+                        background: T.paper,
+                        border: `2px solid ${T.ink}`,
+                        borderRadius: '14px',
                         padding: '12px',
                         marginBottom: '15px'
                       }}>
@@ -3699,12 +3729,12 @@ if (!appState.showAddItem) {
                               height: '32px',
                               borderRadius: '50%',
                               objectFit: 'cover',
-                              border: '2px solid #667eea'
+                              border: `2px solid ${T.ink}`
                             }}
                           />
                           <div style={{ flex: 1 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                              <span style={{ fontSize: '16px', fontWeight: '600', color: '#333' }}>
+                              <span style={{ fontSize: '15px', fontWeight: 800, color: T.ink }}>
                                 {seller.name}
                               </span>
                             </div>
@@ -3715,10 +3745,10 @@ if (!appState.showAddItem) {
                         </div>
                         
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                          <div style={{ display: 'flex', gap: '15px', fontSize: '13px', color: '#666' }}>
-                            <span>⭐ {seller.rating}/5 ({seller.reviewCount})</span>
-                            <span>📦 {seller.totalSales} sales</span>
-                            <span>⚡ {seller.responseTime}</span>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: '13px', color: T.muted }}>
+                            <span><strong style={{ color: T.ink }}>{seller.rating}/5</strong> ({seller.reviewCount})</span>
+                            <span>{seller.totalSales} sales</span>
+                            <span>Replies in {seller.responseTime}</span>
                           </div>
                         </div>
                         
@@ -3728,19 +3758,18 @@ if (!appState.showAddItem) {
                               <span
                                 key={badge}
                                 style={{
-                                  background: badge === 'verified' ? '#4CAF50' : 
-                                            badge === 'top-seller' ? '#ff9800' :
-                                            badge === 'fast-responder' ? '#2196F3' : '#666',
-                                  color: 'white',
-                                  padding: '3px 8px',
-                                  borderRadius: '6px',
-                                  fontSize: '10px',
-                                  fontWeight: 'bold'
+                                  background: badge === 'top-seller' ? T.yellow : T.ink,
+                                  color: badge === 'top-seller' ? T.ink : T.paper,
+                                  border: `2px solid ${T.ink}`,
+                                  padding: '2px 8px',
+                                  borderRadius: '999px',
+                                  fontSize: '11px',
+                                  fontWeight: 800
                                 }}
                               >
-                                {badge === 'verified' ? '🛡️ VERIFIED' :
-                                 badge === 'top-seller' ? '🏆 TOP SELLER' :
-                                 badge === 'fast-responder' ? '⚡ FAST' :
+                                {badge === 'verified' ? 'Verified' :
+                                 badge === 'top-seller' ? 'Top seller' :
+                                 badge === 'fast-responder' ? 'Fast replies' :
                                  badge.toUpperCase()}
                               </span>
                             ))}
@@ -3750,13 +3779,22 @@ if (!appState.showAddItem) {
                     );
                   })()}
 
-                  <p style={{ color: '#666', margin: '10px 0', fontSize: '14px', lineHeight: '1.4' }}>{currentItem.description}</p>
+                  <p style={{ color: '#333333', margin: '10px 0', fontSize: '15px', lineHeight: 1.45 }}>{currentItem.description}</p>
                   
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '15px' }}>
-                    <span style={{ color: '#888', fontSize: '14px' }}>📍 {currentItem.city || currentItem.location || 'Location not specified'}</span>
+                    {(() => {
+                      const place = currentItem.city || currentItem.location || '';
+                      const b = badgeFor(place);
+                      return (
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: T.ink, fontSize: '14px', fontWeight: 600 }}>
+                          <span aria-hidden="true" style={{ width: '26px', height: '26px', borderRadius: '50%', background: b.color, fontSize: '13px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{b.letter}</span>
+                          {place || 'Location not specified'}
+                        </span>
+                      );
+                    })()}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                       {typeof currentItem.likes_count === 'number' && (
-                        <span style={{ color: '#888', fontSize: '14px' }}>❤️ {currentItem.likes_count} likes</span>
+                        <span style={{ color: T.muted, fontSize: '13px', fontWeight: 600 }}>{currentItem.likes_count} likes</span>
                       )}
                     </div>
                   </div>
@@ -3766,27 +3804,33 @@ if (!appState.showAddItem) {
           ) : (
             <div style={{
               textAlign: 'center',
-              color: 'white',
-              background: 'rgba(255,255,255,0.1)',
+              color: T.ink,
+              background: T.paper,
+              border: `2px solid ${T.ink}`,
               borderRadius: '20px',
-              padding: '40px',
-              backdropFilter: 'blur(10px)'
+              padding: '32px 24px',
+              maxWidth: '350px',
+              boxSizing: 'border-box',
+              fontFamily: T.font
             }}>
               {(appState.selectedCities && appState.selectedCities.length > 0) ? (
                 <>
-                  <h2 style={{ marginBottom: '15px' }}>📍 No listings in your cities yet</h2>
+                  <h2 style={{ margin: '0 0 12px', fontSize: '22px', fontWeight: 800 }}>No listings in your cities yet</h2>
                   <p style={{ marginBottom: '20px' }}>
                     Nothing is listed in {appState.selectedCities.length === 1 ? appState.selectedCities[0] : 'your selected cities'} right now. Try browsing every city.
                   </p>
                   <button
                     onClick={() => updateState({ selectedCities: [], currentItemIndex: 0 })}
                     style={{
-                      background: '#4CAF50',
-                      color: 'white',
+                      background: T.ink,
+                      color: T.paper,
                       border: 'none',
-                      borderRadius: '25px',
-                      padding: '15px 30px',
-                      fontWeight: 'bold',
+                      borderRadius: '999px',
+                      minHeight: '48px',
+                      padding: '0 28px',
+                      fontSize: '15px',
+                      fontWeight: 800,
+                      fontFamily: T.font,
                       cursor: 'pointer'
                     }}
                   >
@@ -3795,17 +3839,20 @@ if (!appState.showAddItem) {
                 </>
               ) : (
                 <>
-                  <h2 style={{ marginBottom: '15px' }}>🎉 You've seen all items!</h2>
+                  <h2 style={{ margin: '0 0 12px', fontSize: '22px', fontWeight: 800 }}>You've seen everything nearby</h2>
                   <p style={{ marginBottom: '20px' }}>Check back later for new listings</p>
                   <button
                     onClick={() => updateState({ currentItemIndex: 0 })}
                     style={{
-                      background: '#4CAF50',
-                      color: 'white',
+                      background: T.ink,
+                      color: T.paper,
                       border: 'none',
-                      borderRadius: '25px',
-                      padding: '15px 30px',
-                      fontWeight: 'bold',
+                      borderRadius: '999px',
+                      minHeight: '48px',
+                      padding: '0 28px',
+                      fontSize: '15px',
+                      fontWeight: 800,
+                      fontFamily: T.font,
                       cursor: 'pointer'
                     }}
                   >
@@ -3840,25 +3887,22 @@ if (!appState.showAddItem) {
         aria-label="Undo last pass"
         onClick={handleUndo}
         style={{
-          width: '60px',
-          height: '44px',
-          borderRadius: '22px',
-          border: '2px solid rgba(255,255,255,0.8)',
-          background: 'rgba(255, 152, 0, 0.9)',
-          color: 'white',
+          width: '48px',
+          height: '48px',
+          borderRadius: '50%',
+          border: `2px solid ${T.ink}`,
+          background: T.paper,
+          color: T.ink,
           cursor: 'pointer',
-          fontSize: '12px',
-          fontWeight: 'bold',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           WebkitTapHighlightColor: 'transparent',
           touchAction: 'manipulation',
           userSelect: 'none',
-          boxShadow: '0 4px 12px rgba(255, 152, 0, 0.4)'
         }}
       >
-        Undo
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={T.ink} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></svg>
       </button>
     )}
   </div>
@@ -3868,33 +3912,35 @@ if (!appState.showAddItem) {
     onClick={handleSaveForLater}
     disabled={!currentItem || appState.isDragging}
     style={{
-      width: '180px',
-      height: '45px',
-      borderRadius: '25px',
-      border: '3px solid white',
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-      color: 'white',
+      minWidth: '180px',
+      height: '56px',
+      padding: '0 20px',
+      borderRadius: '28px',
+      border: `2px solid ${T.ink}`,
+      background: T.ink,
+      color: T.paper,
+      fontFamily: T.font,
       cursor: 'pointer',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       gap: '8px',
-      boxShadow: '0 6px 20px rgba(102, 126, 234, 0.5)',
       opacity: (!currentItem || appState.isDragging) ? 0.5 : 1,
-      fontSize: '14px',
-      fontWeight: 'bold',
+      fontSize: '16px',
+      fontWeight: 800,
       WebkitTapHighlightColor: 'transparent',
       touchAction: 'manipulation',
       userSelect: 'none'
     }}
   >
-    <span>💾 Save</span>
+    <span>Save</span>
     <span style={{
-      background: 'rgba(255,255,255,0.2)',
-      borderRadius: '12px',
-      padding: '2px 6px',
-      fontSize: '11px',
-      fontWeight: '600'
+      background: T.yellow,
+      color: T.ink,
+      borderRadius: '999px',
+      padding: '2px 8px',
+      fontSize: '12px',
+      fontWeight: 800
     }}>
       {appState.dailySaveCount}/{appState.maxDailySaves}
     </span>
@@ -3907,14 +3953,15 @@ if (!appState.showAddItem) {
       onClick={() => updateState({ showSavedItems: true })}
       style={{
           width: '60px',
-          height: '44px',
-          borderRadius: '22px',
-        border: '2px solid rgba(255,255,255,0.8)',
-        background: 'rgba(102, 126, 234, 0.9)',
-        color: 'white',
+          height: '48px',
+          borderRadius: '24px',
+        border: `2px solid ${T.ink}`,
+        background: T.yellow,
+        color: T.ink,
         cursor: 'pointer',
+        fontFamily: T.font,
         fontSize: '11px',
-        fontWeight: '600',
+        fontWeight: 800,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -3922,8 +3969,7 @@ if (!appState.showAddItem) {
         gap: '2px',
         WebkitTapHighlightColor: 'transparent',
         touchAction: 'manipulation',
-        userSelect: 'none',
-        boxShadow: '0 4px 12px rgba(102, 126, 234, 0.4)'
+        userSelect: 'none'
       }}
     >
         <span style={{ fontSize: '11px' }}>Saved</span>
