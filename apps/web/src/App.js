@@ -4035,7 +4035,7 @@ if (!appState.showAddItem) {
   position: 'fixed',
   bottom: /android/i.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'android'
     ? '130px' // Higher on Android to clear system nav + bottom nav
-    : '85px', // Original iOS position
+    : 'calc(70px + env(safe-area-inset-bottom))', // clear the bottom bar, which grows by the home-indicator inset
   left: 0,
   right: 0,
   maxWidth: '390px', margin: '0 auto',
