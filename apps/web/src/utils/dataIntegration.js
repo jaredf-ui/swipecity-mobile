@@ -193,8 +193,8 @@ export const DataService = {
       }
     }
     
-    // Return seeded users count
-    return seededUsersStore.length;
+    // A live user count is unavailable until a query succeeds.
+    return null;
   },
 
   // Get listing count (for admin dashboard)

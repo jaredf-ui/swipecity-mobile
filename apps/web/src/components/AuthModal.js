@@ -1,7 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
 import { X, Mail, Lock, User, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContextNative';
 
+const googleSignInAvailable = false;
 const AuthModal = ({ isOpen, onClose }) => {
   const { signIn, signUp, signInWithGoogle, resetPassword, error: authError } = useAuth();
   const [mode, setMode] = useState('signup'); // Start with signup for new users
@@ -16,6 +19,82 @@ const AuthModal = ({ isOpen, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [webViewport, setWebViewport] = useState(null);
+
+
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  // Keep keyboard focus within the active dialog and restore the opener on close.
+  useEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    const previousFocus = document.activeElement;
+    closeRef.current?.focus({ preventScroll: true });
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(dialog.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter((node) => !node.hidden && node.getAttribute('aria-hidden') !== 'true');
+      if (!focusable.length) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (!dialog.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+    };
+  }, [isOpen]);
+
+  // Mobile browser keyboards can shrink the visual viewport without resizing the layout viewport.
+  useEffect(() => {
+    if (!isOpen || Capacitor.getPlatform() !== 'web' || !window.visualViewport) return;
+    const viewport = window.visualViewport;
+    const updateViewport = () => setWebViewport({
+      top: viewport.offsetTop,
+      left: viewport.offsetLeft,
+      width: viewport.width,
+      height: viewport.height,
+    });
+    updateViewport();
+    viewport.addEventListener('resize', updateViewport);
+    viewport.addEventListener('scroll', updateViewport);
+    return () => {
+      viewport.removeEventListener('resize', updateViewport);
+      viewport.removeEventListener('scroll', updateViewport);
+    };
+  }, [isOpen]);
+
+  // Keep the native WebView from shifting the fixed modal under the status bar.
+  useEffect(() => {
+    if (!isOpen || Capacitor.getPlatform() !== 'ios') return;
+    Keyboard.setScroll({ isDisabled: true }).catch(console.warn);
+    return () => {
+      Keyboard.setScroll({ isDisabled: false }).catch(console.warn);
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -26,34 +105,28 @@ const AuthModal = ({ isOpen, onClose }) => {
   };
 
   const validateForm = () => {
-    console.log('🔍 Validating form:', { mode, formData });
     
     if (!formData.email || !formData.email.includes('@')) {
-      console.log('❌ Invalid email:', formData.email);
       setError('Please enter a valid email address');
       return false;
     }
 
     if (mode === 'signup') {
       if (!formData.displayName || formData.displayName.trim().length < 2) {
-        console.log('❌ Invalid display name:', formData.displayName);
         setError('Please enter your name (at least 2 characters)');
         return false;
       }
       if (!formData.password || formData.password.length < 6) {
-        console.log('❌ Invalid password length:', formData.password?.length);
         setError('Password must be at least 6 characters long');
         return false;
       }
       if (formData.password !== formData.confirmPassword) {
-        console.log('❌ Passwords do not match');
         setError('Passwords do not match');
         return false;
       }
     }
 
     if (mode === 'signin' && (!formData.password || formData.password.length < 6)) {
-      console.log('❌ Invalid signin password:', formData.password?.length);
       setError('Please enter your password (at least 6 characters)');
       return false;
     }
@@ -63,21 +136,17 @@ const AuthModal = ({ isOpen, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log('🚀 Form submitted:', { mode, email: formData.email });
     
     if (!validateForm()) {
-      console.log('❌ Form validation failed');
       return;
     }
     
-    console.log('✅ Form validation passed, proceeding with auth...');
     setLoading(true);
     setError('');
     setSuccess('');
 
     // Add timeout to prevent infinite hanging
     const timeout = setTimeout(() => {
-      console.log('⚠️ Auth operation timeout');
       setLoading(false);
       setError('Operation timed out. Please check your connection and try again.');
     }, 30000); // 30 second timeout
@@ -86,40 +155,22 @@ const AuthModal = ({ isOpen, onClose }) => {
       let result;
       
       if (mode === 'signin') {
-        console.log('🔐 Attempting sign in...');
         result = await signIn(formData.email, formData.password);
-        console.log('🔐 Sign in completed:', result);
         
         // DEBUG: Signal successful auth to main app
         if (result && result.uid) {
           window.authModalUser = result;
-          console.log('🔐 Set window.authModalUser for sync:', result.email);
         }
       } else if (mode === 'signup') {
-        console.log('📝 Attempting sign up with email:', formData.email);
-        console.log('📝 Display name:', formData.displayName);
-        console.log('📝 Password length:', formData.password?.length);
-        console.log('📝 signUp function exists:', typeof signUp);
-        console.log('📝 About to call signUp function...');
         
         try {
           result = await signUp(formData.email, formData.password, formData.displayName);
-          console.log('📝 Sign up call completed successfully');
-          console.log('📝 Sign up result:', result);
         } catch (signUpError) {
-          console.error('📝 signUp function threw error:', signUpError);
-          console.error('📝 signUp error type:', typeof signUpError);
-          console.error('📝 signUp error name:', signUpError?.name);
-          console.error('📝 signUp error message:', signUpError?.message);
-          console.error('📝 signUp error stack:', signUpError?.stack);
           throw signUpError; // Re-throw to be caught by outer catch
         }
         
-        console.log('📝 Sign up completed:', result);
       } else if (mode === 'forgot') {
-        console.log('🔄 Attempting password reset...');
         result = await resetPassword(formData.email);
-        console.log('🔄 Password reset completed:', result);
         if (result.success) {
           setSuccess('Password reset email sent! Check your inbox AND spam folder. If found in spam, mark as "Not Spam" to ensure future delivery.');
           setTimeout(() => {
@@ -130,13 +181,10 @@ const AuthModal = ({ isOpen, onClose }) => {
       }
 
       clearTimeout(timeout);
-      console.log('🔍 Final auth result:', result);
 
       if (result && !result.success) {
-        console.log('❌ Auth failed:', result.error);
         setError(result.error);
       } else if (result && result.success && mode !== 'forgot') {
-        console.log('✅ Auth successful, closing modal');
         // Clear form data
         setFormData({
           email: '',
@@ -149,42 +197,34 @@ const AuthModal = ({ isOpen, onClose }) => {
       }
     } catch (err) {
       clearTimeout(timeout);
-      console.error('💥 Auth error caught:', err);
       setError('An unexpected error occurred. Please try again.');
-      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
   const handleGoogleSignIn = async () => {
-    console.log('🔍 Google sign-in attempt');
     setLoading(true);
     setError('');
     
     // Add a timeout to prevent hanging
     const timeout = setTimeout(() => {
-      console.log('⚠️ Google sign-in timeout');
       setLoading(false);
       setError('Google sign-in timed out. Please try again or use email/password.');
     }, 15000); // 15 second timeout
     
     try {
       const result = await signInWithGoogle();
-      console.log('🔍 Google sign-in result:', result);
       clearTimeout(timeout);
       
       if (result && result.success) {
-        console.log('✅ Google sign-in successful, closing modal');
         onClose();
       } else {
-        console.log('❌ Google sign-in failed:', result?.error);
         setError(result?.error || 'Google sign-in failed. Please try again.');
       }
     } catch (err) {
       clearTimeout(timeout);
       setError('Google sign-in failed. Please try again.');
-      console.error('Google sign-in error:', err);
     } finally {
       setLoading(false);
     }
@@ -193,23 +233,26 @@ const AuthModal = ({ isOpen, onClose }) => {
   return (
     <div style={{
       position: 'fixed',
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
+      top: webViewport ? webViewport.top : 0,
+      left: webViewport ? webViewport.left : 0,
+      right: webViewport ? 'auto' : 0,
+      bottom: webViewport ? 'auto' : 0,
+      width: webViewport ? webViewport.width : undefined,
+      height: webViewport ? webViewport.height : undefined,
+      boxSizing: 'border-box',
       backgroundColor: 'rgba(0, 0, 0, 0.5)',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
       zIndex: 10000,
-      padding: '20px'
+      padding: '20px',
     }}>
-      <div style={{
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="auth-modal-title" tabIndex={-1} style={{
         backgroundColor: 'white',
         borderRadius: '20px',
         width: '100%',
         maxWidth: '440px',
-        maxHeight: '90vh',
+        maxHeight: '100%',
         overflow: 'auto',
         position: 'relative',
         boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
@@ -218,9 +261,15 @@ const AuthModal = ({ isOpen, onClose }) => {
         <div style={{
           padding: '24px',
           borderBottom: '1px solid #f0f0f0',
-          position: 'relative'
+          position: 'sticky',
+          top: 0,
+          zIndex: 1,
+          backgroundColor: 'white'
         }}>
           <button
+          ref={closeRef}
+          type="button"
+          aria-label="Close"
             onClick={onClose}
             style={{
               position: 'absolute',
@@ -238,7 +287,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             <X size={24} color="#666" />
           </button>
           
-          <h2 style={{
+          <h2 id="auth-modal-title" style={{
             fontSize: '24px',
             fontWeight: 'bold',
             margin: 0,
@@ -293,8 +342,8 @@ const AuthModal = ({ isOpen, onClose }) => {
             </div>
           )}
 
-          {/* Show Google Sign-In only on web, not mobile */}
-          {mode !== 'forgot' && !window.Capacitor?.isNativePlatform?.() && (
+        {/* Google sign-in is hidden until the provider is implemented and tested. */}
+          {googleSignInAvailable && mode !== 'forgot' && !window.Capacitor?.isNativePlatform?.() && (
             <>
               <button
                 type="button"
@@ -373,7 +422,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             {/* Name Field (Sign Up only) */}
             {mode === 'signup' && (
               <div style={{ marginBottom: '16px' }}>
-                <label style={{
+                <label htmlFor="sc-auth-name" style={{
                   display: 'block',
                   fontSize: '14px',
                   fontWeight: '500',
@@ -392,7 +441,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     transform: 'translateY(-50%)',
                     color: '#999'
                   }} />
-                  <input
+                  <input id="sc-auth-name"
                     type="text"
                     name="displayName"
                     value={formData.displayName}
@@ -416,7 +465,7 @@ const AuthModal = ({ isOpen, onClose }) => {
 
             {/* Email Field */}
             <div style={{ marginBottom: '16px' }}>
-              <label style={{
+              <label htmlFor="sc-auth-email" style={{
                 display: 'block',
                 fontSize: '14px',
                 fontWeight: '500',
@@ -435,7 +484,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   transform: 'translateY(-50%)',
                   color: '#999'
                 }} />
-                <input
+                <input id="sc-auth-email"
                   type="email"
                   name="email"
                   value={formData.email}
@@ -459,7 +508,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             {/* Password Field */}
             {mode !== 'forgot' && (
               <div style={{ marginBottom: '16px' }}>
-                <label style={{
+                <label htmlFor="sc-auth-password" style={{
                   display: 'block',
                   fontSize: '14px',
                   fontWeight: '500',
@@ -478,7 +527,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     transform: 'translateY(-50%)',
                     color: '#999'
                   }} />
-                  <input
+                  <input id="sc-auth-password"
                     type={showPassword ? 'text' : 'password'}
                     name="password"
                     value={formData.password}
@@ -496,7 +545,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                       boxSizing: 'border-box'
                     }}
                   />
-                  <button
+                  <button aria-label={showPassword ? 'Hide password' : 'Show password'}
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     style={{
@@ -520,7 +569,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             {/* Confirm Password Field (Sign Up only) */}
             {mode === 'signup' && (
               <div style={{ marginBottom: '16px' }}>
-                <label style={{
+                <label htmlFor="sc-auth-confirm" style={{
                   display: 'block',
                   fontSize: '14px',
                   fontWeight: '500',
@@ -539,7 +588,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     transform: 'translateY(-50%)',
                     color: '#999'
                   }} />
-                  <input
+                  <input id="sc-auth-confirm"
                     type={showConfirmPassword ? 'text' : 'password'}
                     name="confirmPassword"
                     value={formData.confirmPassword}
@@ -557,7 +606,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                       boxSizing: 'border-box'
                     }}
                   />
-                  <button
+                  <button aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     style={{

@@ -3410,7 +3410,7 @@ if (!appState.showAddItem) {
       {appState.currentMode === 'buyer' ? (
       <div style={{
         minHeight: '100vh',
-        background: 'white',
+        background: '#F6F4FA',
         display: 'flex',
         flexDirection: 'column',
         position: 'relative',
@@ -3434,14 +3434,14 @@ if (!appState.showAddItem) {
           position: 'relative',
           minHeight: 0
         }}>
+              <header style={{ width: '100%', maxWidth: '350px', marginBottom: '12px', color: '#27213D' }}><div style={{ fontSize: '12px', fontWeight: '800', letterSpacing: '1.5px', color: '#6752B9', textTransform: 'uppercase' }}>SwipeCity</div><h1 style={{ margin: '4px 0 0', fontSize: '24px', lineHeight: '1.2', fontWeight: '800' }}>Discover local finds</h1></header>
           {currentItem ? (
             <div style={{
               position: 'relative',
               width: '100%',
               maxWidth: '350px',
-              height: 'calc(100vh - 150px)',
-              minHeight: '450px',
-              maxHeight: '600px'
+              height: 'calc(100vh - 310px)',
+              maxHeight: '720px'
             }}>
               <div
                 style={{
@@ -3452,7 +3452,7 @@ if (!appState.showAddItem) {
                   bottom: 0,
                   background: 'white',
                   borderRadius: '20px',
-                  boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
+                boxShadow: '0 12px 30px rgba(35, 29, 62, 0.16)',
                   overflow: 'hidden',
                   cursor: 'grab',
                   transform: `translate(${appState.dragOffset.x}px, ${appState.dragOffset.y}px) rotate(${appState.dragOffset.x * 0.1}deg)`,
@@ -3529,6 +3529,7 @@ if (!appState.showAddItem) {
                     </div>
                   )}
 
+                    <div style={{ position: 'absolute', bottom: '15px', left: '15px', background: 'rgba(0, 0, 0, 0.75)', color: 'white', padding: '6px 9px', borderRadius: '12px', fontSize: '12px', fontWeight: '600', pointerEvents: 'none', zIndex: 10 }}>Swipe photo · Scroll details</div>
                   {/* Report Button */}
                   <button
                     onClick={(e) => {
@@ -3575,7 +3576,15 @@ if (!appState.showAddItem) {
                   </button>
                 </div>
 
-                <div style={{ padding: '20px' }}>
+		<div
+		  role="region"
+		  aria-label="Listing details"
+		  tabIndex={0}
+		  onTouchStart={(e) => e.stopPropagation()}
+		  onTouchMove={(e) => e.stopPropagation()}
+		  onTouchEnd={(e) => e.stopPropagation()}
+		  style={{ padding: '20px', height: '50%', boxSizing: 'border-box', overflowY: 'auto', WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}
+		>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '15px' }}>
                     <div>
                       <h3 style={{ margin: 0, fontSize: '22px', fontWeight: '700', color: '#333' }}>{currentItem.title}</h3>
@@ -3816,6 +3825,7 @@ if (!appState.showAddItem) {
     : '85px', // Original iOS position
   left: 0,
   right: 0,
+  maxWidth: '390px', margin: '0 auto',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -3823,19 +3833,20 @@ if (!appState.showAddItem) {
   zIndex: 1000
 }}>
   {/* Left - Undo button (only shows after passing) */}
-  <div style={{ width: '60px', display: 'flex', justifyContent: 'flex-start' }}>
+      <div style={{ width: '60px', flexShrink: 0, display: 'flex', justifyContent: 'flex-start' }}>
     {appState.canUndo && (
       <button
+        aria-label="Undo last pass"
         onClick={handleUndo}
         style={{
-          width: '40px',
-          height: '40px',
-          borderRadius: '50%',
+          width: '60px',
+          height: '44px',
+          borderRadius: '22px',
           border: '2px solid rgba(255,255,255,0.8)',
           background: 'rgba(255, 152, 0, 0.9)',
           color: 'white',
           cursor: 'pointer',
-          fontSize: '18px',
+          fontSize: '12px',
           fontWeight: 'bold',
           display: 'flex',
           alignItems: 'center',
@@ -3846,7 +3857,7 @@ if (!appState.showAddItem) {
           boxShadow: '0 4px 12px rgba(255, 152, 0, 0.4)'
         }}
       >
-        ↶
+        Undo
       </button>
     )}
   </div>
@@ -3889,13 +3900,14 @@ if (!appState.showAddItem) {
   </button>
   
   {/* Right - View Saved button */}
-  <div style={{ width: '60px', display: 'flex', justifyContent: 'flex-end' }}>
+      <div style={{ width: '60px', flexShrink: 0, display: 'flex', justifyContent: 'flex-end' }}>
     <button
+        aria-label={'View saved items: ' + appState.savedItems.length}
       onClick={() => updateState({ showSavedItems: true })}
       style={{
-        width: '50px',
-        height: '40px',
-        borderRadius: '20px',
+          width: '60px',
+          height: '44px',
+          borderRadius: '22px',
         border: '2px solid rgba(255,255,255,0.8)',
         background: 'rgba(102, 126, 234, 0.9)',
         color: 'white',
@@ -3913,8 +3925,8 @@ if (!appState.showAddItem) {
         boxShadow: '0 4px 12px rgba(102, 126, 234, 0.4)'
       }}
     >
-      <span style={{ fontSize: '12px' }}>🔍</span>
-      <span style={{ fontSize: '9px' }}>({appState.savedItems.length})</span>
+        <span style={{ fontSize: '11px' }}>Saved</span>
+        <span style={{ fontSize: '11px' }}>{appState.savedItems.length}</span>
     </button>
   </div>
 </div>

@@ -16,7 +16,7 @@ import { runFirebaseTests } from '../utils/firebaseTest';
 const AdminDashboard = ({ onClose }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [stats, setStats] = useState({
-    users: 0,
+    users: null,
     listings: 0,
     interests: 0,
     reports: 0
@@ -84,7 +84,7 @@ const AdminDashboard = ({ onClose }) => {
         // Update stats immediately with the seeded data
         setStats(prevStats => {
           const newStats = {
-            users: prevStats.users + (result.stats.users || 0),
+            users: prevStats.users === null ? null : prevStats.users + (result.stats.users || 0),
             listings: prevStats.listings + (result.stats.listings || 0),
             interests: prevStats.interests + (result.stats.interests || 0),
             reports: prevStats.reports
@@ -116,7 +116,7 @@ const AdminDashboard = ({ onClose }) => {
         
         // Update stats immediately with the seeded data
         setStats(prevStats => ({
-          users: prevStats.users + (result.stats.users || 0),
+          users: prevStats.users === null ? null : prevStats.users + (result.stats.users || 0),
           listings: prevStats.listings + (result.stats.listings || 0),
           interests: prevStats.interests + (result.stats.interests || 0),
           reports: prevStats.reports
@@ -301,7 +301,7 @@ const AdminDashboard = ({ onClose }) => {
           gap: '20px', 
           marginBottom: '30px' 
         }}>
-          <StatCard title="Users" value={stats.users} icon="👥" color="#3b82f6" />
+          <StatCard title="Users" value={stats.users ?? 'Unavailable'} icon="👥" color="#3b82f6" />
           <StatCard title="Listings" value={stats.listings} icon="📦" color="#10b981" />
           <StatCard title="Interests" value={stats.interests} icon="💝" color="#f59e0b" />
           <StatCard title="Reports" value={stats.reports} icon="🚨" color="#ef4444" />

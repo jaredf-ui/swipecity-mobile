@@ -15,7 +15,7 @@ const config: CapacitorConfig = {
   },
   ios: {
     scheme: 'SwipeCity',
-    contentInset: 'automatic',
+    contentInset: 'never', // Paired with viewport-fit=cover and CSS safe areas.
     backgroundColor: '#4F6EF7',
     allowsLinkPreview: false,
     scrollEnabled: true,
@@ -24,6 +24,8 @@ const config: CapacitorConfig = {
     allowsBackForwardNavigationGestures: true
   },
   plugins: {
+    // Android: keep the WebView usable above the docked IME in edge-to-edge mode.
+    Keyboard: { resizeOnFullScreen: true },
     SplashScreen: {
       launchShowDuration: 500,
       launchAutoHide: true,

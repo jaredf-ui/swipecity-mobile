@@ -2,7 +2,7 @@
 /**
  * Persistence + account-isolation test for "My Listings".
  *
- * Run from the repo root:  node apps/web/src/__tests__/myListings.persistence.test.js
+ * Run from the repo root:  node apps/web/src/__tests__/myListings.persistence.node.cjs
  *
  * What this verifies (no phone, no real Firebase needed):
  *  - firebaseNative.createItem POSTs the correct snake_case fields + seller_id.

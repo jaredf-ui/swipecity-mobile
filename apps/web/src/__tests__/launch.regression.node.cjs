@@ -3,14 +3,15 @@
  * Launch regression check: serve the built app and load it in jsdom to confirm
  * it boots past the ErrorBoundary ("Something went wrong") and renders the UI.
  *
- * Run from repo root:  node apps/web/src/__tests__/launch.regression.test.js
+ * Run from repo root:  node apps/web/src/__tests__/launch.regression.node.cjs
+ * Build first. Set BUILD_PATH to an absolute path to test a non-default build.
  */
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const BUILD_DIR = path.resolve(__dirname, '../../build');
+const BUILD_DIR = process.env.BUILD_PATH ? path.resolve(process.env.BUILD_PATH) : path.resolve(__dirname, '../../build');
 
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',

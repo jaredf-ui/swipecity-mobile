@@ -53,7 +53,7 @@ When I give you a goal or a list, work it end to end and report at the end. You 
 - Driving the app in Chrome (two users = `localhost` vs `127.0.0.1`, which keep separate storage) to verify changes on real screens.
 - Fixing bugs you find along the way, if they are small and clearly bugs. Anything that changes how the product behaves in a way I haven't decided goes in your report as a question.
 
-**Definition of done for a change:** web build passes; `node apps/web/src/__tests__/launch.regression.test.js` passes; the other tests in `apps/web/src/__tests__/` pass; for anything touching listings, interests or chat, `node scripts/live-e2e.js` passes; UI changes checked in Chrome when practical. Then commit.
+**Definition of done for a change:** web build passes; `node apps/web/src/__tests__/launch.regression.node.cjs` passes; the other tests in `apps/web/src/__tests__/` pass; for anything touching listings, interests or chat, `node scripts/live-e2e.js` passes; UI changes checked in Chrome when practical. Then commit.
 
 **Still stop and ask** for everything under Guardrails, App Store/TestFlight actions, spending money (including Claude API credits beyond small tests), deleting real data, and product decisions with real trade-offs.
 

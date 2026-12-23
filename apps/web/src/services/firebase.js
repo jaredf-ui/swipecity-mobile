@@ -11,7 +11,6 @@ import {
   GoogleAuthProvider,
   sendPasswordResetEmail,
   updateProfile,
-  onAuthStateChanged,
   sendEmailVerification
 } from 'firebase/auth';
 import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, limit, where, getDoc, setDoc } from 'firebase/firestore';
@@ -38,11 +37,6 @@ const storage = getStorage(app);
 class AuthService {
   constructor() {
     this.auth = auth; // Expose the Firebase auth instance
-  }
-  
-  // Set up auth state listener
-  onAuthStateChanged(callback) {
-    return onAuthStateChanged(this.auth, callback);
   }
   
   // Register new user with email and password

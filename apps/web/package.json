@@ -18,6 +18,9 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "test:node": "node src/__tests__/myListings.persistence.node.cjs && node src/__tests__/interestsChat.crossdevice.node.cjs",
+    "test:ci": "react-scripts test --watchAll=false --runInBand && npm run test:node",
+    "test:launch": "node src/__tests__/launch.regression.node.cjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "clean": "rm -rf build",

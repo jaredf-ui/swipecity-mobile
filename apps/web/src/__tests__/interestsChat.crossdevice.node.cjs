@@ -2,7 +2,7 @@
 /**
  * Cross-device interest inbox + shared chat test (Steps 5 & 6).
  *
- * Run from the repo root:  node apps/web/src/__tests__/interestsChat.crossdevice.test.js
+ * Run from the repo root:  node apps/web/src/__tests__/interestsChat.crossdevice.node.cjs
  *
  * Two separate firebaseNative instances (= two phones, two accounts) talk to one
  * in-memory fake Firestore that ENFORCES the same auth checks as firestore.rules
