@@ -7,6 +7,12 @@ import '@fontsource/inter-tight/800.css';
 import '@fontsource/inter-tight/900.css';
 import './index.css';
 
+import reportWebVitals from './reportWebVitals';
+import { AuthProvider } from './contexts/AuthContextNative';
+
+// Import the main app
+import App from './App';
+
 // Store builds: silence routine logs. Many of them include emails, user ids
 // and message text that shouldn't end up in device logs. Warnings and errors
 // still show.
@@ -18,11 +24,6 @@ if (process.env.NODE_ENV === 'production') {
   // eslint-disable-next-line no-console
   console.info = () => {};
 }
-import reportWebVitals from './reportWebVitals';
-import { AuthProvider } from './contexts/AuthContextNative';
-
-// Import the main app
-import App from './App';
 
 // Simple app wrapper - let AuthContext handle all the complexity
 function AppWithAuth() {
