@@ -62,7 +62,7 @@ export class FirebaseNativeService {
         console.log('[Firebase Auth] nativeHttp.post completed successfully');
         console.log('[Firebase Auth] Response status:', response.status);
         console.log('[Firebase Auth] Response ok:', response.ok);
-        console.log('[Firebase Auth] Response data:', response.data);
+        // (response body holds login tokens; never log it)
       } catch (httpError) {
         console.error('[Firebase Auth] HTTP request failed with error:', httpError);
         console.error('[Firebase Auth] HTTP error name:', httpError.name);
@@ -1026,6 +1026,34 @@ export class FirebaseNativeService {
       return { success: false, error: response.data?.error?.message || 'deleteItem failed' };
     }
     return { success: true };
+  }
+
+  // Update only the named fields of the seller's own listing (title, price,
+  // status, ...). updateMask keeps every other field (photos, seller_id) as is.
+  async updateItem(itemId, fields) {
+    if (!itemId) return { success: false, error: 'No item id' };
+    const mask = Object.keys(fields).map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&');
+    const url = `${this.firestoreUrl}/items/${itemId}?key=${this.apiKey}&${mask}`;
+    const response = await this._fsRequest('PATCH', url, this.createFirestoreDocument(fields));
+    return { success: response.ok, error: response.ok ? null : (response.data?.error?.message || 'updateItem failed') };
+  }
+
+  // Save a report of a listing or a user. Rules require reporter_id == auth.uid.
+  async createReport(report) {
+    if (!this.currentUser?.uid) return { success: false, error: 'Not authenticated' };
+    const data = { ...report, reporter_id: this.currentUser.uid, status: 'open', created_at: Date.now() };
+    const response = await this._fsRequest('POST', `${this.firestoreUrl}/reports?key=${this.apiKey}`, this.createFirestoreDocument(data));
+    return { success: response.ok, error: response.ok ? null : (response.data?.error?.message || 'createReport failed') };
+  }
+
+  // Update only the named fields of the signed-in user's own profile.
+  async updateUserFields(fields) {
+    const uid = this.currentUser?.uid;
+    if (!uid) return { success: false, error: 'Not authenticated' };
+    const mask = Object.keys(fields).map(f => `updateMask.fieldPaths=${encodeURIComponent(f)}`).join('&');
+    const url = `${this.firestoreUrl}/users/${uid}?key=${this.apiKey}&${mask}`;
+    const response = await this._fsRequest('PATCH', url, this.createFirestoreDocument(fields));
+    return { success: response.ok, error: response.ok ? null : (response.data?.error?.message || 'update failed') };
   }
 
   async getActiveItems(limitN = 200) {

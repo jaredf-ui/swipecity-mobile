@@ -5,7 +5,7 @@ import { X, Mail, Lock, User, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContextNative';
 
 const googleSignInAvailable = false;
-const AuthModal = ({ isOpen, onClose }) => {
+const AuthModal = ({ isOpen, onClose, onShowTerms, onShowPrivacy }) => {
   const { signIn, signUp, signInWithGoogle, resetPassword, error: authError } = useAuth();
   const [mode, setMode] = useState('signup'); // Start with signup for new users
   const [formData, setFormData] = useState({
@@ -19,6 +19,7 @@ const AuthModal = ({ isOpen, onClose }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [webViewport, setWebViewport] = useState(null);
 
 
@@ -122,6 +123,10 @@ const AuthModal = ({ isOpen, onClose }) => {
       }
       if (formData.password !== formData.confirmPassword) {
         setError('Passwords do not match');
+        return false;
+      }
+      if (!agreedToTerms) {
+        setError('Please agree to the Terms of Service and Privacy Policy');
         return false;
       }
     }
@@ -625,6 +630,25 @@ const AuthModal = ({ isOpen, onClose }) => {
                   </button>
                 </div>
               </div>
+            )}
+
+            {mode === 'signup' && (
+              <label htmlFor="sc-auth-terms" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', margin: '4px 0 18px', fontSize: '13px', lineHeight: 1.45, color: '#4A4A4A', cursor: 'pointer' }}>
+                <input
+                  id="sc-auth-terms"
+                  type="checkbox"
+                  checked={agreedToTerms}
+                  onChange={(e) => { setAgreedToTerms(e.target.checked); setError(''); }}
+                  style={{ width: '18px', height: '18px', marginTop: '1px', flexShrink: 0 }}
+                />
+                <span>
+                  I agree to the{' '}
+                  <button type="button" onClick={(e) => { e.preventDefault(); onShowTerms && onShowTerms(); }} style={{ background: 'none', border: 'none', padding: 0, color: '#111111', fontWeight: 700, textDecoration: 'underline', textDecorationColor: '#FFC20E', textDecorationThickness: '3px', cursor: 'pointer', font: 'inherit' }}>Terms of Service</button>
+                  {' '}and{' '}
+                  <button type="button" onClick={(e) => { e.preventDefault(); onShowPrivacy && onShowPrivacy(); }} style={{ background: 'none', border: 'none', padding: 0, color: '#111111', fontWeight: 700, textDecoration: 'underline', textDecorationColor: '#FFC20E', textDecorationThickness: '3px', cursor: 'pointer', font: 'inherit' }}>Privacy Policy</button>
+                  , including zero tolerance for objectionable content and abusive behavior.
+                </span>
+              </label>
             )}
 
             {/* Forgot Password Link */}

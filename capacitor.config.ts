@@ -16,7 +16,7 @@ const config: CapacitorConfig = {
   ios: {
     scheme: 'SwipeCity',
     contentInset: 'never', // Paired with viewport-fit=cover and CSS safe areas.
-    backgroundColor: '#4F6EF7',
+    backgroundColor: '#111111',
     allowsLinkPreview: false,
     scrollEnabled: true,
     webSecurity: true,
@@ -29,7 +29,7 @@ const config: CapacitorConfig = {
     SplashScreen: {
       launchShowDuration: 500,
       launchAutoHide: true,
-      backgroundColor: '#4F6EF7',
+      backgroundColor: '#111111',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
@@ -41,7 +41,7 @@ const config: CapacitorConfig = {
     },
     StatusBar: {
       style: 'light',
-      backgroundColor: '#4F6EF7'
+      backgroundColor: '#111111'
     }
   }
 };

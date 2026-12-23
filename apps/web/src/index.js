@@ -6,6 +6,18 @@ import '@fontsource/inter-tight/700.css';
 import '@fontsource/inter-tight/800.css';
 import '@fontsource/inter-tight/900.css';
 import './index.css';
+
+// Store builds: silence routine logs. Many of them include emails, user ids
+// and message text that shouldn't end up in device logs. Warnings and errors
+// still show.
+if (process.env.NODE_ENV === 'production') {
+  // eslint-disable-next-line no-console
+  console.log = () => {};
+  // eslint-disable-next-line no-console
+  console.debug = () => {};
+  // eslint-disable-next-line no-console
+  console.info = () => {};
+}
 import reportWebVitals from './reportWebVitals';
 import { AuthProvider } from './contexts/AuthContextNative';
 

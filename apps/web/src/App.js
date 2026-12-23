@@ -23,6 +23,7 @@ import ErrorScreen from './components/ErrorScreen';
 import { publishListing } from './utils/publishListing';
 import { T, badgeFor } from './theme';
 import Glyph from './components/Glyph';
+import SafetySheet from './components/SafetySheet';
 
 // Safely parse a JSON value from localStorage. `|| '{}'` only covers a MISSING
 // key, not a corrupt/truncated value — an unguarded JSON.parse in a render or
@@ -58,6 +59,14 @@ const CATEGORY_ALIASES = {
   music: 'music', musical: 'music', art: 'art', crafts: 'art', furniture: 'furniture',
   vintage: 'vintage', collectibles: 'vintage'
 };
+// Categories a seller can pick (same ids as onboarding preferences).
+const SELL_CATEGORIES = [
+  ['electronics', 'Electronics'], ['clothing', 'Clothing'], ['shoes', 'Shoes'], ['home', 'Home & Garden'],
+  ['furniture', 'Furniture'], ['sports', 'Sports & Outdoors'], ['books', 'Books'], ['toys', 'Toys & Games'],
+  ['beauty', 'Beauty & Health'], ['automotive', 'Automotive'], ['jewelry', 'Jewelry'], ['baby', 'Baby & Kids'],
+  ['tools', 'Tools & DIY'], ['music', 'Music'], ['art', 'Art & Crafts'], ['vintage', 'Vintage & Collectibles']
+];
+
 const normalizeCategory = (category) => {
   const words = String(category || '').toLowerCase().match(/[a-z]+/g) || [];
   for (const w of words) if (CATEGORY_ALIASES[w]) return CATEGORY_ALIASES[w];
@@ -512,6 +521,8 @@ const SwipeMarketplace = () => {
     // Bot prevention & reporting
     showCameraCapture: false,
     reportedItems: new Set(),
+    blockedUsers: [],
+    hiddenItems: [],
     userReportCount: 0,
     showReportModal: false,
     reportingItem: null,
@@ -771,6 +782,13 @@ const SwipeMarketplace = () => {
       sourceItems = sourceItems.filter(item => item.seller_id !== user.uid);
     }
 
+    // Hide listings the user reported and everything from users they blocked.
+    const blocked = new Set([...(user?.blockedUsers || []), ...appState.blockedUsers]);
+    const hidden = new Set([...(user?.hiddenItems || []), ...appState.hiddenItems, ...appState.reportedItems]);
+    if (blocked.size || hidden.size) {
+      sourceItems = sourceItems.filter(item => !blocked.has(item.seller_id) && !hidden.has(item.id));
+    }
+
     // City filter: only show listings in the cities the buyer chose. An empty
     // selection means "all cities" so the feed is never accidentally empty.
     // Listings carry their city as either `city` (seller-posted) or `location`
@@ -798,6 +816,15 @@ const SwipeMarketplace = () => {
     // indexes, which never matched anything — ignore those.
     const preferred = (user?.preferences?.categories || []).filter(c => typeof c === 'string');
 
+    const prefs = user?.preferences || {};
+    const budgetMin = Number.isFinite(Number(prefs.minPrice)) && prefs.minPrice !== undefined ? Number(prefs.minPrice) : -Infinity;
+    const budgetMax = Number.isFinite(Number(prefs.maxPrice)) && prefs.maxPrice !== undefined ? Number(prefs.maxPrice) : Infinity;
+    const allowedConditions = ({
+      new: ['new'],
+      'like-new': ['new', 'like-new'],
+      good: ['new', 'like-new', 'good']
+    })[prefs.conditionPreference] || null;
+
     return sourceItems
       .map(item => {
         const cat = normalizeCategory(item.category);
@@ -815,6 +842,11 @@ const SwipeMarketplace = () => {
         if (preferred.length > 0 && !isPreferredCategory) finalScore *= 0.3;
         // Real listings ahead of demo ones.
         if (isSampleItem(item)) finalScore *= 0.5;
+        // Budget and condition preferences: matching items first, the rest
+        // pushed to the back (not hidden, so a thin local feed never empties).
+        const price = parseFloat(item.price);
+        if (Number.isFinite(price) && (price < budgetMin || price > budgetMax)) finalScore *= 0.1;
+        if (allowedConditions && item.condition && !allowedConditions.includes(item.condition)) finalScore *= 0.1;
 
         const learnedWeight = categorySwipeData ? Math.min(categorySwipeData.total / 20, 0.7) : 0;
         finalScore = (finalScore * (1 - learnedWeight)) + (learnedScore * 0.8 * learnedWeight);
@@ -825,7 +857,7 @@ const SwipeMarketplace = () => {
         };
       })
       .sort((a, b) => (b.algorithmScore || 0) - (a.algorithmScore || 0));
-  }, [user?.preferences?.categories, user?.uid, seededItems, appState.selectedCities]);
+  }, [user?.preferences?.categories, user?.preferences?.minPrice, user?.preferences?.maxPrice, user?.preferences?.conditionPreference, user?.uid, user?.blockedUsers, user?.hiddenItems, seededItems, appState.selectedCities, appState.blockedUsers, appState.hiddenItems, appState.reportedItems]);
   const currentItem = items[appState.currentItemIndex] || null;
 
   const updateState = useCallback((updates) => {
@@ -841,6 +873,16 @@ const SwipeMarketplace = () => {
   // hit empty, which made removing your last saved item re-appear ("remove does
   // nothing"). Removal is now persisted via removeSavedItem, so hydrate only the
   // first time the profile reports saved items.
+  // When a panel opened from the bottom bar (Profile, Chats) is closed by its
+  // own close button, go back to the feed so the swipe controls and the Buy
+  // tab return.
+  useEffect(() => {
+    const v = appState.currentView;
+    const profileGone = v === 'profile' && !appState.showProfile && !appState.showSettings && !appState.showMyListings;
+    const chatsGone = v === 'chats' && !appState.showChats && !appState.activeChat;
+    if (profileGone || chatsGone) updateState({ currentView: 'swipe' });
+  }, [appState.currentView, appState.showProfile, appState.showSettings, appState.showMyListings, appState.showChats, appState.activeChat, updateState]);
+
   const savedItemsHydrated = React.useRef(false);
   useEffect(() => {
     if (savedItemsHydrated.current) return;
@@ -985,6 +1027,71 @@ const SwipeMarketplace = () => {
   // Load this account's chats for the current mode (seller-side chats in seller
   // mode, buyer-side in buyer mode). Keeps already-loaded messages on the
   // active chat so a refresh never blanks an open conversation.
+  // Keep the in-memory profile in step with fields saved via updateUserFields,
+  // so a later full-profile save doesn't write back an older copy.
+  const syncProfileFields = useCallback((fields) => {
+    setUser(prev => (prev ? { ...prev, ...fields } : prev));
+    setUserProfile(prev => (prev ? { ...prev, ...fields } : prev));
+    try {
+      const raw = localStorage.getItem('swipecity_native_user');
+      if (raw) localStorage.setItem('swipecity_native_user', JSON.stringify({ ...JSON.parse(raw), ...fields }));
+    } catch (e) {}
+  }, [setUser, setUserProfile]);
+
+  const blockedUsersRef = React.useRef([]);
+  blockedUsersRef.current = user?.blockedUsers || [];
+
+  // The other person in the open chat.
+  const chatPartner = (chat) => {
+    if (!chat) return { id: '', name: '' };
+    const iAmSeller = chat.seller_id === myUid;
+    return {
+      id: iAmSeller ? chat.buyer_id : chat.seller_id,
+      name: (iAmSeller ? chat.buyer_name : chat.seller_name) || (iAmSeller ? 'Buyer' : 'Seller')
+    };
+  };
+
+  const reportChatUser = async (reason) => {
+    const chat = appState.activeChat;
+    const partner = chatPartner(chat);
+    const res = await firebaseNative.createReport({
+      type: 'user',
+      reported_user_id: partner.id,
+      reported_user_name: partner.name,
+      chat_id: chat?.id || '',
+      item_id: chat?.item_id || '',
+      reason
+    });
+    if (!res.success) { alert("Your report didn't go through. Please try again."); return false; }
+    updateState({ showSafetySheet: false });
+    alert(`Thanks. We'll review your report within 24 hours. You can also block ${partner.name}.`);
+    return true;
+  };
+
+  const blockChatUser = async (reason) => {
+    const chat = appState.activeChat;
+    const partner = chatPartner(chat);
+    if (!partner.id) return;
+    if (reason) {
+      await firebaseNative.createReport({
+        type: 'user', reported_user_id: partner.id, reported_user_name: partner.name,
+        chat_id: chat?.id || '', item_id: chat?.item_id || '', reason
+      });
+    }
+    const blockedUsers = [...new Set([...(user?.blockedUsers || []), ...appState.blockedUsers, partner.id])];
+    const res = await firebaseNative.updateUserFields({ blockedUsers });
+    if (!res.success) { alert("Couldn't block right now. Please try again."); return; }
+    syncProfileFields({ blockedUsers });
+    setAppState(prev => ({
+      ...prev,
+      blockedUsers,
+      showSafetySheet: false,
+      activeChat: null,
+      chats: (prev.chats || []).filter(c => c.buyer_id !== partner.id && c.seller_id !== partner.id)
+    }));
+    alert(`${partner.name} is blocked. You won't see their listings or chats.`);
+  };
+
   const refreshChats = useCallback(async () => {
     if (!myUid) return;
     try {
@@ -994,7 +1101,11 @@ const SwipeMarketplace = () => {
         .filter(d => d[side] === myUid)
         .map(chatFromDoc)
         .sort((a, b) => (b.last_message_at || 0) - (a.last_message_at || 0));
-      setAppState(prev => ({ ...prev, chats }));
+      setAppState(prev => {
+        const blocked = new Set([...(blockedUsersRef.current || []), ...(prev.blockedUsers || [])]);
+        const visible = blocked.size ? chats.filter(c => !blocked.has(c.buyer_id) && !blocked.has(c.seller_id)) : chats;
+        return { ...prev, chats: visible };
+      });
     } catch (e) {
       console.warn('refreshChats failed:', e?.message);
     }
@@ -1833,7 +1944,7 @@ const handleSaveForLater = useCallback(() => {
     
     // Add to saved items
     const newSavedItems = [...appState.savedItems, { ...currentItem, savedAt: Date.now() }];
-    const nextIndex = appState.currentItemIndex < items.length - 1 ? appState.currentItemIndex + 1 : 0;
+    const nextIndex = appState.currentItemIndex + 1; // past the end shows "You've seen everything nearby"
     
     updateState({
       savedItems: newSavedItems,
@@ -1992,7 +2103,7 @@ const handleSwipe = useCallback((direction) => {
     // NO MATCH ANIMATION - This is a marketplace, not a dating app!
     // Buyers express interest, sellers approve later
     
-    const nextIndex = appState.currentItemIndex < items.length - 1 ? appState.currentItemIndex + 1 : 0;
+    const nextIndex = appState.currentItemIndex + 1; // past the end shows "You've seen everything nearby"
     
     updateState({
       currentItemIndex: nextIndex,
@@ -2034,33 +2145,84 @@ const handleEditListing = useCallback((listing) => {
   });
 }, [updateState]);
 
-const handleUpdateListing = useCallback(() => {
+const handleMarkSold = useCallback(async () => {
+  const listing = appState.editingListing;
+  if (!listing || appState.editSaving) return;
+  if (!window.confirm(`Mark "${listing.title}" as sold? It will leave the buyer feed.`)) return;
+  updateState({ editSaving: true });
+  const fields = { status: 'sold', sold_at: Date.now() };
+  const res = await firebaseNative.updateItem(listing.id, fields);
+  if (!res.success) {
+    updateState({ editSaving: false });
+    alert("Couldn't mark it sold. Please check your connection and try again.");
+    return;
+  }
+  setAppState(prev => ({
+    ...prev,
+    userListings: prev.userListings.map(l => l.id === listing.id ? { ...l, ...fields } : l),
+    editSaving: false,
+    showEditModal: false,
+    editingListing: null,
+    editTitle: '', editPrice: '', editDescription: '', editCondition: '', editImages: []
+  }));
+  alert('Marked as sold. Nice work!');
+}, [appState.editingListing, appState.editSaving, updateState]);
+
+const handleUpdateListing = useCallback(async () => {
+  if (appState.editSaving) return;
   if (!appState.editTitle || !appState.editPrice || !appState.editCondition) {
     alert('Please fill in all required fields');
     return;
   }
-  
+  const price = parseFloat(appState.editPrice);
+  if (!(price > 0)) {
+    alert('Please enter a price above $0');
+    return;
+  }
   if (!appState.editImages || appState.editImages.length === 0) {
     alert('Please add at least one photo');
     return;
   }
-  
-  const updatedListing = {
-    ...appState.editingListing,
+
+  const listing = appState.editingListing;
+  updateState({ editSaving: true });
+
+  // Upload any newly added photos; already-hosted ones pass straight through.
+  const images = [];
+  for (let i = 0; i < appState.editImages.length; i++) {
+    const img = appState.editImages[i];
+    const src = typeof img === 'string' ? img : img?.url;
+    const res = await firebaseNative.uploadDataUrl(`item-photos/${listing.id}/${i}_${Date.now()}.jpg`, src);
+    if (!res?.success || !res.url) {
+      updateState({ editSaving: false });
+      alert("Your photos didn't upload, so nothing was changed. Please try again.");
+      return;
+    }
+    images.push({ url: res.url, name: (typeof img === 'object' && img?.name) || `photo_${i}.jpg` });
+  }
+
+  const fields = {
     title: SecurityUtils.sanitizeInputFinal(appState.editTitle),
-    price: parseFloat(appState.editPrice),
+    price,
     description: SecurityUtils.sanitizeInputFinal(appState.editDescription),
     condition: appState.editCondition,
-    images: appState.editImages,
+    images,
+    image_url: images[0].url,
     updated_at: Date.now()
   };
-  
-  const updatedListings = appState.userListings.map(listing => 
-    listing.id === appState.editingListing.id ? updatedListing : listing
-  );
-  
-  updateState({
-    userListings: updatedListings,
+
+  const res = await firebaseNative.updateItem(listing.id, fields);
+  if (!res.success) {
+    updateState({ editSaving: false });
+    alert("Your changes didn't save. Please check your connection and try again.");
+    return;
+  }
+
+  const updatedListing = { ...listing, ...fields };
+  setAppState(prev => ({
+    ...prev,
+    userListings: prev.userListings.map(l => l.id === listing.id ? updatedListing : l),
+    editSaving: false,
     showEditModal: false,
     editingListing: null,
     editTitle: '',
@@ -2068,10 +2230,10 @@ const handleUpdateListing = useCallback(() => {
     editDescription: '',
     editCondition: '',
     editImages: []
-  });
-  
-  alert('Listing updated successfully!');
-}, [appState.editingListing, appState.editTitle, appState.editPrice, appState.editDescription, appState.editCondition, appState.editImages, appState.userListings, updateState]);
+  }));
+
+  alert('Listing updated. Buyers will see the changes.');
+}, [appState.editingListing, appState.editTitle, appState.editPrice, appState.editDescription, appState.editCondition, appState.editImages, appState.editSaving, updateState]);
 
 const handleDeleteListing = useCallback(async () => {
   if (window.confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {
@@ -3408,6 +3570,8 @@ if (!appState.showAddItem) {
       <AuthModal 
         isOpen={appState.showAuthModal} 
         onClose={() => updateState({ showAuthModal: false })} 
+        onShowTerms={() => updateState({ showTermsOfService: true })}
+        onShowPrivacy={() => updateState({ showPrivacyPolicy: true })}
       />
       
       {appState.currentMode === 'buyer' ? (
@@ -3641,10 +3805,10 @@ if (!appState.showAddItem) {
                                 'FashionistaFinds': 'Fashion lover with too many clothes! Selling designer and contemporary pieces in excellent condition.'
                               };
                               
-                              return sellerBios[currentItem.seller_name] || `${currentItem.seller_name} is a trusted seller on SwipeCity with ${currentItem.seller_reviews} reviews and a ${currentItem.seller_rating} star rating.`;
+                              return sellerBios[currentItem.seller_name] || (currentItem.seller_reviews != null && currentItem.seller_rating != null ? `${currentItem.seller_name} has ${currentItem.seller_reviews} reviews and a ${currentItem.seller_rating} star rating.` : `${currentItem.seller_name} sells on SwipeCity${(currentItem.city || currentItem.location) ? ` in ${currentItem.city || currentItem.location}` : ''}.`);
                             })();
                             
-                            alert(`📝 Seller Profile\n\n👤 ${currentItem.seller_name}\n${currentItem.seller_rating != null ? `⭐ ${currentItem.seller_rating} rating (${currentItem.seller_reviews || 0} reviews)\n` : ''}📍 ${currentItem.city || currentItem.location || 'Location not specified'}${currentItem.verified ? '\n✅ Verified Seller' : ''}\n\n${sellerBio}`);
+                            alert(`${currentItem.seller_name}\n${currentItem.seller_rating != null ? `${currentItem.seller_rating} rating (${currentItem.seller_reviews || 0} reviews)\n` : ''}${currentItem.city || currentItem.location || 'Location not specified'}\n\n${sellerBio}`);
                           }}
                           style={{ 
                             fontWeight: 700,
@@ -4301,6 +4465,14 @@ if (!appState.showAddItem) {
                 </div>
               </div>
               <button
+                type="button"
+                aria-label="Report or block"
+                onClick={(e) => { e.stopPropagation(); updateState({ showSafetySheet: true }); }}
+                style={{ marginLeft: 'auto', marginRight: '8px', background: 'transparent', border: '2px solid rgba(255,255,255,0.5)', borderRadius: '20px', minHeight: '40px', padding: '0 12px', color: 'white', fontSize: '13px', fontWeight: 800, cursor: 'pointer' }}
+              >
+                Report / Block
+              </button>
+              <button
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
@@ -4357,9 +4529,12 @@ if (!appState.showAddItem) {
                     maxWidth: '70%',
                     padding: '12px 16px',
                     borderRadius: '18px',
-                    background: message.sender_id === myUid ? '#111111' : '#F1F0EC',
+                    background: message.sender_id === myUid ? '#111111' : '#FFFFFF',
                     color: message.sender_id === myUid ? 'white' : '#111111',
-                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                    border: message.sender_id === myUid ? '2px solid #111111' : '2px solid #E2E2E2',
+                    overflowWrap: 'anywhere',
+                    wordBreak: 'break-word',
+                    whiteSpace: 'pre-wrap'
                   }}>
                     <p style={{ margin: '0 0 5px 0', fontSize: '14px' }}>{message.text}</p>
                     <span style={{ 
@@ -4842,7 +5017,11 @@ if (!appState.showAddItem) {
                     };
                     setGlobalUser(updatedUser);
                     updateState({ showSettings: false });
-                    console.log('✅ Preferences updated:', updatedUser.preferences);
+                    if (user?.uid) {
+                      savePreferences(updatedUser.preferences).then(r => {
+                        if (r && r.success === false) alert("Your preferences didn't save. Please try again.");
+                      });
+                    }
                   }}
                   style={{
                     flex: 2,
@@ -5221,18 +5400,18 @@ if (!appState.showAddItem) {
             fontSize: '14px', 
             color: '#4A4A4A' 
           }}>
-            {listing.condition}
+            {({ new: 'New', 'like-new': 'Like new', good: 'Good', fair: 'Fair' })[listing.condition] || listing.condition}
           </p>
           <div style={{
-            background: listing.status === 'active' ? '#111111' : '#B54708',
-            color: 'white',
+            background: listing.status === 'sold' ? '#FFC20E' : '#111111',
+            color: listing.status === 'sold' ? '#111111' : 'white',
             padding: '4px 8px',
             borderRadius: '6px',
             fontSize: '12px',
             fontWeight: 'bold',
             display: 'inline-block'
           }}>
-            {listing.status === 'active' ? 'Active' : 'Sold'}
+            {listing.status === 'sold' ? 'Sold' : 'Active'}
           </div>
           
           {/* Show buyer interests for this listing */}
@@ -5586,7 +5765,7 @@ if (!appState.showAddItem) {
                 List your items and let buyers discover them through our addictive swipe interface.
               </p>
               <button
-                onClick={() => updateState({ showAddItem: true })}
+                onClick={() => updateState(user?.uid ? { showAddItem: true } : { showAuthModal: true })}
                 style={{
                   background: T.yellow,
                   color: T.ink,
@@ -5851,10 +6030,12 @@ if (!appState.showAddItem) {
             <input
               id="sell-price"
               type="number"
+              min="1"
+              step="1"
               inputMode="decimal"
               placeholder="0"
               value={appState.newItemPrice || ''}
-              onChange={(e) => updateState({ newItemPrice: e.target.value })}
+              onChange={(e) => updateState({ newItemPrice: e.target.value.replace('-', '') })}
               style={{
                 width: '100%',
                 minHeight: '48px',
@@ -5928,6 +6109,35 @@ if (!appState.showAddItem) {
             </select>
           </div>
 
+          <div style={{ marginBottom: '20px' }}>
+            <label htmlFor="sell-category" style={{ display: 'block', marginBottom: '6px', color: T.ink, fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' }}>
+              Category
+            </label>
+            <select
+              id="sell-category"
+              value={SELL_CATEGORIES.some(([id]) => id === appState.newItemCategory) ? appState.newItemCategory : (normalizeCategory(appState.newItemCategory) || '')}
+              onChange={(e) => updateState({ newItemCategory: e.target.value })}
+              style={{
+                width: '100%',
+                minHeight: '48px',
+                padding: '12px 14px',
+                borderRadius: '12px',
+                border: `2px solid ${T.ink}`,
+                fontSize: '16px',
+                fontWeight: 600,
+                fontFamily: T.font,
+                color: T.ink,
+                boxSizing: 'border-box',
+                background: T.paper
+              }}
+            >
+              <option value="">Pick a category (helps buyers find it)</option>
+              {SELL_CATEGORIES.map(([id, label]) => (
+                <option key={id} value={id}>{label}</option>
+              ))}
+            </select>
+          </div>
+
           <div style={{ marginBottom: '25px' }}>
             <label htmlFor="sell-desc" style={{ display: 'block', marginBottom: '6px', color: T.ink, fontSize: '13px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px' }}>
               Description
@@ -5959,6 +6169,16 @@ if (!appState.showAddItem) {
             onClick={async () => {
               if (!appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity) {
                 alert('Please fill in all required fields');
+                return;
+              }
+
+              if (!(parseFloat(appState.newItemPrice) > 0)) {
+                alert('Please enter a price above $0');
+                return;
+              }
+
+              if (!user?.uid) {
+                updateState({ showAuthModal: true });
                 return;
               }
 
@@ -6040,12 +6260,12 @@ if (!appState.showAddItem) {
 
               alert('Item listed successfully!');
             }}
-            disabled={appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0}
+            disabled={appState.loading || !appState.newItemTitle || !(parseFloat(appState.newItemPrice) > 0) || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0}
             style={{
               width: '100%',
-              background: (appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? T.line : T.yellow,
-              color: (appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? '#6B6B6B' : T.ink,
-              border: `2px solid ${(appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? T.line : T.ink}`,
+              background: (appState.loading || !appState.newItemTitle || !(parseFloat(appState.newItemPrice) > 0) || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? T.line : T.yellow,
+              color: (appState.loading || !appState.newItemTitle || !(parseFloat(appState.newItemPrice) > 0) || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? '#6B6B6B' : T.ink,
+              border: `2px solid ${(appState.loading || !appState.newItemTitle || !(parseFloat(appState.newItemPrice) > 0) || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? T.line : T.ink}`,
               borderRadius: '28px',
               minHeight: '56px',
               padding: '0 16px',
@@ -6054,7 +6274,7 @@ if (!appState.showAddItem) {
               fontFamily: T.font,
               textTransform: 'uppercase',
               letterSpacing: '0.5px',
-              cursor: (appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? 'not-allowed' : 'pointer'
+              cursor: (appState.loading || !appState.newItemTitle || !(parseFloat(appState.newItemPrice) > 0) || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? 'not-allowed' : 'pointer'
             }}
           >
             {appState.loading ? 'Listing…' : 'List Item'}
@@ -6088,7 +6308,7 @@ if (!appState.showAddItem) {
               position: 'relative'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-                <h2 style={{ margin: 0, color: '#111111', fontSize: '22px' }}>Edit Listing</h2>
+                <h2 style={{ margin: 0, color: '#111111', fontSize: '24px', fontWeight: 900, letterSpacing: '-0.5px' }}>Edit listing</h2>
                 <button
                   onClick={() => updateState({ 
                     showEditModal: false, 
@@ -6100,19 +6320,23 @@ if (!appState.showAddItem) {
                     editImages: []
                   })}
                   style={{
-                    background: 'none',
+                    background: '#F4F4F2',
                     border: 'none',
+                    borderRadius: '50%',
+                    width: '40px',
+                    height: '40px',
                     fontSize: '24px',
                     cursor: 'pointer',
-                    color: '#4A4A4A'
+                    color: '#111111'
                   }}
+                  aria-label="Close"
                 >
                   ×
                 </button>
               </div>
 
               <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '6px', color: '#111111', fontWeight: 800, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                   Title *
                 </label>
                 <input
@@ -6121,9 +6345,10 @@ if (!appState.showAddItem) {
                   onChange={(e) => updateState({ editTitle: SecurityUtils.sanitizeInput(e.target.value) })}
                   style={{
                     width: '100%',
-                    padding: '10px',
-                    borderRadius: '6px',
-                    border: '1px solid #ddd',
+                    minHeight: '48px',
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    border: '2px solid #111111',
                     fontSize: '16px',
                     boxSizing: 'border-box'
                   }}
@@ -6131,18 +6356,21 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '6px', color: '#111111', fontWeight: 800, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                   Price *
                 </label>
                 <input
                   type="number"
+                  min="1"
+                  inputMode="decimal"
                   value={appState.editPrice || ''}
                   onChange={(e) => updateState({ editPrice: e.target.value })}
                   style={{
                     width: '100%',
-                    padding: '10px',
-                    borderRadius: '6px',
-                    border: '1px solid #ddd',
+                    minHeight: '48px',
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    border: '2px solid #111111',
                     fontSize: '16px',
                     boxSizing: 'border-box'
                   }}
@@ -6150,7 +6378,7 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '6px', color: '#111111', fontWeight: 800, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                   Condition *
                 </label>
                 <select
@@ -6158,10 +6386,11 @@ if (!appState.showAddItem) {
                   onChange={(e) => updateState({ editCondition: e.target.value })}
                   style={{
                     width: '100%',
-                    padding: '10px',
-                    borderRadius: '6px',
-                    border: '1px solid #ddd',
-                    fontSize: '14px',
+                    minHeight: '48px',
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    border: '2px solid #111111',
+                    fontSize: '16px',
                     boxSizing: 'border-box'
                   }}
                 >
@@ -6174,7 +6403,7 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '6px', color: '#111111', fontWeight: 800, fontSize: '12px', textTransform: 'uppercase', letterSpacing: '0.8px' }}>
                   Description
                 </label>
                 <textarea
@@ -6183,9 +6412,10 @@ if (!appState.showAddItem) {
                   rows={3}
                   style={{
                     width: '100%',
-                    padding: '10px',
-                    borderRadius: '6px',
-                    border: '1px solid #ddd',
+                    minHeight: '48px',
+                    padding: '12px 14px',
+                    borderRadius: '12px',
+                    border: '2px solid #111111',
                     fontSize: '16px',
                     boxSizing: 'border-box',
                     resize: 'vertical'
@@ -6197,11 +6427,11 @@ if (!appState.showAddItem) {
               <div style={{ marginBottom: '20px' }}>
                 <h3 style={{ color: '#111111', marginBottom: '8px', fontSize: '16px' }}>Photos (up to 4)</h3>
                 <p style={{ color: '#4A4A4A', fontSize: '12px', marginBottom: '15px' }}>
-                  First photo will be the main image. Tap ★ to see main photo.
+                  The first photo is the cover. Tap \"Make cover\" to change it.
                 </p>
                 <div style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(100px, 1fr))',
+                  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                   gap: '10px',
                   marginBottom: '15px'
                 }}>
@@ -6235,8 +6465,8 @@ if (!appState.showAddItem) {
                           position: 'absolute',
                           bottom: '5px',
                           left: '5px',
-                          background: index === 0 ? '#111111' : '#111111',
-                          color: 'white',
+                          background: index === 0 ? '#FFC20E' : '#111111',
+                          color: index === 0 ? '#111111' : 'white',
                           border: 'none',
                           borderRadius: '8px',
                           padding: '4px 8px',
@@ -6248,7 +6478,7 @@ if (!appState.showAddItem) {
                           justifyContent: 'center'
                         }}
                       >
-                        {index === 0 ? 'Primary' : 'Set as Primary'}
+                        {index === 0 ? 'COVER' : 'Make cover'}
                       </button>
                       
                       <button
@@ -6262,12 +6492,12 @@ if (!appState.showAddItem) {
                           position: 'absolute',
                           top: '5px',
                           right: '5px',
-                          background: '#D92D20',
+                          background: '#111111',
                           color: 'white',
-                          border: 'none',
+                          border: '2px solid white',
                           borderRadius: '50%',
-                          width: '20px',
-                          height: '20px',
+                          width: '28px',
+                          height: '28px',
                           cursor: 'pointer',
                           fontSize: '12px',
                           display: 'flex',
@@ -6284,14 +6514,14 @@ if (!appState.showAddItem) {
                     <div style={{ display: 'flex', gap: '10px' }}>
                       <label htmlFor="edit-photo-upload" style={{
                         aspectRatio: '1/1',
-                        border: '2px dashed #ddd',
+                        border: '2px dashed #111111',
                         borderRadius: '10px',
                         display: 'flex',
                         flexDirection: 'column',
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        background: '#f9f9f9',
+                        background: '#FFFFFF',
                         transition: 'all 0.2s ease',
                         minWidth: '80px',
                         height: '80px'
@@ -6340,7 +6570,7 @@ if (!appState.showAddItem) {
                         alignItems: 'center',
                         justifyContent: 'center',
                         cursor: 'pointer',
-                        background: '#f0f8f0',
+                        background: '#FFFFFF',
                         transition: 'all 0.2s ease',
                         minWidth: '80px',
                         height: '80px'
@@ -6353,23 +6583,23 @@ if (!appState.showAddItem) {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', gap: '10px', justifyContent: 'space-between' }}>
+              <div style={{ display: 'grid', gap: '10px' }}>
                 <button
-                  onClick={handleDeleteListing}
-                  style={{
-                    background: '#D92D20',
-                    color: 'white',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '10px 15px',
-                    fontWeight: 'bold',
-                    cursor: 'pointer',
-                    fontSize: '14px'
-                  }}
+                  onClick={handleUpdateListing}
+                  disabled={!appState.editTitle || !appState.editPrice || !appState.editCondition || appState.editSaving}
+                  style={{ minHeight: '48px', borderRadius: '24px', fontWeight: 800, fontSize: '15px', cursor: 'pointer', padding: '0 18px', background: (!appState.editTitle || !appState.editPrice || !appState.editCondition) ? '#E2E2E2' : '#FFC20E', color: '#111111', border: '2px solid #111111', opacity: appState.editSaving ? 0.6 : 1 }}
                 >
-                  Delete
+                  {appState.editSaving ? 'Saving…' : 'Save changes'}
                 </button>
-                
+                {appState.editingListing.status !== 'sold' && (
+                  <button
+                    onClick={handleMarkSold}
+                    disabled={appState.editSaving}
+                    style={{ minHeight: '48px', borderRadius: '24px', fontWeight: 800, fontSize: '15px', cursor: 'pointer', padding: '0 18px', background: '#111111', color: 'white', border: '2px solid #111111' }}
+                  >
+                    Mark as sold
+                  </button>
+                )}
                 <div style={{ display: 'flex', gap: '10px' }}>
                   <button
                     onClick={() => updateState({ 
@@ -6381,34 +6611,15 @@ if (!appState.showAddItem) {
                       editCondition: '',
                       editImages: []
                     })}
-                    style={{
-                      background: '#ddd',
-                      color: '#4A4A4A',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '10px 15px',
-                      fontWeight: 'bold',
-                      cursor: 'pointer',
-                      fontSize: '14px'
-                    }}
+                    style={{ minHeight: '48px', borderRadius: '24px', fontWeight: 800, fontSize: '15px', cursor: 'pointer', padding: '0 18px', flex: 1, background: 'white', color: '#111111', border: '2px solid #111111' }}
                   >
                     Cancel
                   </button>
                   <button
-                    onClick={handleUpdateListing}
-                    disabled={!appState.editTitle || !appState.editPrice || !appState.editCondition}
-                    style={{
-                      background: (!appState.editTitle || !appState.editPrice || !appState.editCondition) ? '#ccc' : '#111111',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      padding: '10px 15px',
-                      fontWeight: 'bold',
-                      cursor: (!appState.editTitle || !appState.editPrice || !appState.editCondition) ? 'not-allowed' : 'pointer',
-                      fontSize: '14px'
-                    }}
+                    onClick={handleDeleteListing}
+                    style={{ minHeight: '48px', borderRadius: '24px', fontWeight: 800, fontSize: '15px', cursor: 'pointer', padding: '0 18px', flex: 1, background: 'white', color: '#D92D20', border: '2px solid #D92D20' }}
                   >
-                    Save Changes
+                    Delete
                   </button>
                 </div>
               </div>
@@ -7096,6 +7307,14 @@ if (!appState.showAddItem) {
               </div>
             </div>
             <button
+              type="button"
+              aria-label="Report or block"
+              onClick={(e) => { e.stopPropagation(); updateState({ showSafetySheet: true }); }}
+              style={{ marginLeft: 'auto', marginRight: '8px', background: 'transparent', border: '2px solid rgba(255,255,255,0.5)', borderRadius: '20px', minHeight: '40px', padding: '0 12px', color: 'white', fontSize: '13px', fontWeight: 800, cursor: 'pointer' }}
+            >
+              Report / Block
+            </button>
+            <button
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -7141,9 +7360,12 @@ if (!appState.showAddItem) {
                   maxWidth: '70%',
                   padding: '12px 16px',
                   borderRadius: '18px',
-                  background: message.sender_id === myUid ? '#111111' : '#F1F0EC',
+                  background: message.sender_id === myUid ? '#111111' : '#FFFFFF',
                   color: message.sender_id === myUid ? 'white' : '#111111',
-                  boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                  border: message.sender_id === myUid ? '2px solid #111111' : '2px solid #E2E2E2',
+                  overflowWrap: 'anywhere',
+                  wordBreak: 'break-word',
+                  whiteSpace: 'pre-wrap'
                 }}>
                   <p style={{ margin: '0 0 5px 0', fontSize: '14px' }}>{message.text}</p>
                   <span style={{ 
@@ -7995,6 +8217,26 @@ if (!appState.showAddItem) {
               </>
             )}
 
+            {user?.uid && ((user?.blockedUsers || []).length > 0 || appState.blockedUsers.length > 0) && (
+              <div style={{ marginTop: '16px', padding: '12px 14px', border: '2px solid #E2E2E2', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', fontSize: '14px' }}>
+                <span>Blocked users: {new Set([...(user?.blockedUsers || []), ...appState.blockedUsers]).size}</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!window.confirm('Unblock everyone you blocked? Their listings and chats will show again.')) return;
+                    const res = await firebaseNative.updateUserFields({ blockedUsers: [] });
+                    if (!res.success) { alert("Couldn't unblock right now. Please try again."); return; }
+                    syncProfileFields({ blockedUsers: [] });
+                    updateState({ blockedUsers: [] });
+                    refreshChats();
+                  }}
+                  style={{ background: 'white', border: '2px solid #111111', borderRadius: '20px', minHeight: '36px', padding: '0 14px', fontWeight: 800, cursor: 'pointer', fontSize: '13px' }}
+                >
+                  Unblock all
+                </button>
+              </div>
+            )}
+
             {/* Legal Links */}
             <div style={{ 
               marginTop: '20px',
@@ -8339,7 +8581,7 @@ if (!appState.showAddItem) {
             textAlign: 'center'
           }}>
             <Glyph name="flag" size={60} />
-            <h2 style={{ color: '#B54708', marginBottom: '15px', fontSize: '22px' }}>
+            <h2 style={{ color: '#111111', marginBottom: '15px', fontSize: '22px' }}>
               Report Listing
             </h2>
             <p style={{ color: '#4A4A4A', marginBottom: '25px', fontSize: '14px' }}>
@@ -8362,7 +8604,7 @@ if (!appState.showAddItem) {
                   cursor: 'pointer',
                   padding: '8px',
                   borderRadius: '8px',
-                  background: appState.selectedReportReason === reason ? '#f3f4f6' : 'transparent'
+                  background: appState.selectedReportReason === reason ? '#F4F4F2' : 'transparent'
                 }}>
                   <input
                     type="radio"
@@ -8376,13 +8618,25 @@ if (!appState.showAddItem) {
                 </label>
               ))}
             </div>
+            {!isSampleItem(appState.reportingItem) && appState.reportingItem.seller_id && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: '10px', textAlign: 'left', margin: '-10px 0 20px', padding: '10px 8px', borderTop: '1px solid #E2E2E2', cursor: 'pointer', fontSize: '14px', fontWeight: 600 }}>
+                <input
+                  type="checkbox"
+                  checked={!!appState.reportAlsoBlock}
+                  onChange={(e) => updateState({ reportAlsoBlock: e.target.checked })}
+                  style={{ width: '18px', height: '18px' }}
+                />
+                Also block {appState.reportingItem.seller_name || 'this seller'} (hide all their listings and chats)
+              </label>
+            )}
             
             <div style={{ display: 'flex', gap: '10px' }}>
               <button
                 onClick={() => updateState({ 
                   showReportModal: false, 
                   reportingItem: null, 
-                  selectedReportReason: '' 
+                  selectedReportReason: '',
+                  reportAlsoBlock: false
                 })}
                 style={{
                   flex: 1,
@@ -8399,31 +8653,66 @@ if (!appState.showAddItem) {
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  if (!appState.selectedReportReason) {
-                    alert('Please select a reason for reporting.');
-                    return;
+                onClick={async () => {
+                  if (!appState.selectedReportReason || appState.reportSubmitting) return;
+                  const item = appState.reportingItem;
+                  const reason = appState.selectedReportReason;
+                  if (!item) return;
+                  // Samples aren't real listings: just hide it for this person.
+                  if (!isSampleItem(item)) {
+                    if (!user?.uid) {
+                      updateState({ showReportModal: false, reportingItem: null, selectedReportReason: '', showAuthModal: true });
+                      return;
+                    }
+                    updateState({ reportSubmitting: true });
+                    const res = await firebaseNative.createReport({
+                      type: 'listing',
+                      item_id: item.id,
+                      item_title: item.title || '',
+                      reported_user_id: item.seller_id || '',
+                      reason
+                    });
+                    if (!res.success) {
+                      updateState({ reportSubmitting: false });
+                      alert("Your report didn't go through. Please try again.");
+                      return;
+                    }
                   }
-                  
                   const newReportedItems = new Set(appState.reportedItems);
-                  newReportedItems.add(appState.reportingItem.id);
-                  
+                  newReportedItems.add(item.id);
+                  const hiddenItems = [...new Set([...(user?.hiddenItems || []), ...appState.hiddenItems, item.id])];
                   updateState({
                     reportedItems: newReportedItems,
+                    hiddenItems,
                     userReportCount: appState.userReportCount + 1,
                     showReportModal: false,
                     reportingItem: null,
-                    selectedReportReason: ''
+                    selectedReportReason: '',
+                    reportSubmitting: false
                   });
-                  
-                  console.log(`🚨 Reported item: ${appState.reportingItem.title} for: ${appState.selectedReportReason}`);
-                  alert('Thank you for your report. We will review this item.');
+                  const alsoBlock = appState.reportAlsoBlock && user?.uid && item.seller_id && !isSampleItem(item);
+                  const blockedUsers = alsoBlock ? [...new Set([...(user?.blockedUsers || []), ...appState.blockedUsers, item.seller_id])] : null;
+                  if (blockedUsers) {
+                    setAppState(prev => ({
+                      ...prev,
+                      blockedUsers,
+                      reportAlsoBlock: false,
+                      chats: (prev.chats || []).filter(c => c.buyer_id !== item.seller_id && c.seller_id !== item.seller_id)
+                    }));
+                  }
+                  if (user?.uid) {
+                    const fields = blockedUsers ? { hiddenItems, blockedUsers } : { hiddenItems };
+                    firebaseNative.updateUserFields(fields).then(r => { if (r.success) syncProfileFields(fields); }).catch(() => {});
+                  }
+                  alert(alsoBlock
+                    ? "Thanks for reporting. We'll review it within 24 hours. You won't see this seller's listings or chats again."
+                    : "Thanks for reporting. We'll review it within 24 hours, and you won't see this listing again.");
                 }}
-                disabled={!appState.selectedReportReason}
+                disabled={!appState.selectedReportReason || appState.reportSubmitting}
                 style={{
                   flex: 1,
-                  background: appState.selectedReportReason ? '#B54708' : '#ccc',
-                  color: 'white',
+                  background: appState.selectedReportReason ? '#111111' : '#E2E2E2',
+                  color: appState.selectedReportReason ? 'white' : '#6B6B6B',
                   border: 'none',
                   borderRadius: '25px',
                   padding: '12px 20px',
@@ -8432,13 +8721,22 @@ if (!appState.showAddItem) {
                   cursor: appState.selectedReportReason ? 'pointer' : 'not-allowed'
                 }}
               >
-                Submit Report
+                {appState.reportSubmitting ? 'Sending…' : 'Submit Report'}
               </button>
             </div>
           </div>
         </div>
       )}
       
+      {appState.showSafetySheet && appState.activeChat && (
+        <SafetySheet
+          name={chatPartner(appState.activeChat).name}
+          onReport={reportChatUser}
+          onBlock={blockChatUser}
+          onClose={() => updateState({ showSafetySheet: false })}
+        />
+      )}
+
       {/* Bottom Navigation - Always visible when authenticated */}
       <BottomNavigation 
         currentView={appState.currentView}
@@ -8569,7 +8867,7 @@ if (!appState.showAddItem) {
           right: 0,
           bottom: 0,
           background: 'rgba(0,0,0,0.5)',
-          zIndex: 10000,
+          zIndex: 10001,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -8639,7 +8937,7 @@ if (!appState.showAddItem) {
           right: 0,
           bottom: 0,
           background: 'rgba(0,0,0,0.5)',
-          zIndex: 10000,
+          zIndex: 10001,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -8670,7 +8968,7 @@ if (!appState.showAddItem) {
               </button>
             </div>
             <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#111111' }}>
-              <p><strong>Last Updated:</strong> August 2025</p>
+              <p><strong>Last Updated:</strong> December 2026</p>
               
               <h3>Agreement to Terms</h3>
               <p>By accessing or using the SwipeCity mobile application, you agree to be bound by these Terms of Service and our Privacy Policy.</p>
@@ -8683,6 +8981,9 @@ if (!appState.showAddItem) {
                 <li>Harass, abuse, or harm other users</li>
                 <li>Use the platform for spam or unauthorized advertising</li>
               </ul>
+              
+              <h3>Zero Tolerance for Objectionable Content and Abusive Users</h3>
+              <p>SwipeCity has no tolerance for objectionable content or abusive behavior. This includes harassment, threats, hate speech, sexual or violent content, scams, and illegal items. You can report any listing or user and block any user from inside the app. We review every report within 24 hours, remove content that breaks these rules, and remove the accounts of users who post it.</p>
               
               <h3>Transactions</h3>
               <p>SwipeCity facilitates connections but is not party to transactions. All sales are final between buyers and sellers. We do not handle payments or guarantee transactions.</p>
