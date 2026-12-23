@@ -1,11 +1,14 @@
 // A listing is confirmed only after every photo and the shared record succeed.
 export async function publishListing(service, listing, images) {
   if (!images || images.length === 0) return { success: false, stage: 'upload' };
+  // Photos go in the seller's own folder (storage rules only allow that).
+  const uid = service.currentUser?.uid || listing.seller_id;
+  if (!uid) return { success: false, stage: 'upload' };
   const uploadedImages = [];
   try {
     for (let i = 0; i < images.length; i++) {
       const image = images[i];
-      const path = `item-photos/${listing.id}/${i}_${Date.now()}.jpg`;
+      const path = `item-photos/${uid}/${listing.id}/${i}_${Date.now()}.jpg`;
       const result = await service.uploadDataUrl(path, image.url);
       if (!result?.success || !result.url) return { success: false, stage: 'upload' };
       uploadedImages.push({ url: result.url, name: image.name });

@@ -2192,7 +2192,7 @@ const handleUpdateListing = useCallback(async () => {
   for (let i = 0; i < appState.editImages.length; i++) {
     const img = appState.editImages[i];
     const src = typeof img === 'string' ? img : img?.url;
-    const res = await firebaseNative.uploadDataUrl(`item-photos/${listing.id}/${i}_${Date.now()}.jpg`, src);
+    const res = await firebaseNative.uploadDataUrl(`item-photos/${myUid}/${listing.id}/${i}_${Date.now()}.jpg`, src);
     if (!res?.success || !res.url) {
       updateState({ editSaving: false });
       alert("Your photos didn't upload, so nothing was changed. Please try again.");
@@ -2233,7 +2233,7 @@ const handleUpdateListing = useCallback(async () => {
   }));
 
   alert('Listing updated. Buyers will see the changes.');
-}, [appState.editingListing, appState.editTitle, appState.editPrice, appState.editDescription, appState.editCondition, appState.editImages, appState.editSaving, updateState]);
+}, [appState.editingListing, appState.editTitle, appState.editPrice, appState.editDescription, appState.editCondition, appState.editImages, appState.editSaving, myUid, updateState]);
 
 const handleDeleteListing = useCallback(async () => {
   if (window.confirm('Are you sure you want to delete this listing? This action cannot be undone.')) {

@@ -232,37 +232,63 @@ export const trackUserInteraction = functions.https.onCall(async (data, context)
 });
 
 // User cleanup on delete
+// When an account is deleted, remove everything that belongs to it: profile,
+// listings, interests, chats (with their messages) and uploaded photos.
+// Reports the user filed or received are kept so moderation history survives.
+// Each step is independent, so one failure doesn't stop the others.
+const storagePathFromUrl = (url: unknown): string | null => {
+  if (typeof url !== 'string') return null;
+  const m = url.match(/\/o\/([^?]+)/);
+  return m ? decodeURIComponent(m[1]) : null;
+};
+
+const deleteQuery = async (query: admin.firestore.Query) => {
+  const snap = await query.get();
+  await Promise.all(snap.docs.map(d => d.ref.delete()));
+  return snap.size;
+};
+
 export const cleanupUserData = functions.auth.user().onDelete(async (user) => {
   const userId = user.uid;
-  
-  // Clean up user's data when they delete their account
-  const cleanupPromises = [
-    // Delete user document
-    db.collection('users').doc(userId).delete(),
-    
-    // Delete user's items
-    db.collection('items').where('seller_id', '==', userId).get()
-      .then(snapshot => {
-        const deletePromises = snapshot.docs.map(doc => doc.ref.delete());
-        return Promise.all(deletePromises);
-      }),
-    
-    // Delete user's push tokens
-    db.collection('pushTokens').where('userId', '==', userId).get()
-      .then(snapshot => {
-        const deletePromises = snapshot.docs.map(doc => doc.ref.delete());
-        return Promise.all(deletePromises);
-      }),
-    
-    // Delete user's interactions
-    db.collection('interactions').where('userId', '==', userId).get()
-      .then(snapshot => {
-        const deletePromises = snapshot.docs.map(doc => doc.ref.delete());
-        return Promise.all(deletePromises);
-      })
-  ];
-  
-  await Promise.all(cleanupPromises);
-  console.log(`Cleaned up data for deleted user: ${userId}`);
+  const bucket = admin.storage().bucket();
+  const results: Record<string, unknown> = {};
+
+  const step = async (name: string, fn: () => Promise<unknown>) => {
+    try { results[name] = await fn(); } catch (e: any) { results[name] = `error: ${e?.message || e}`; }
+  };
+
+  // Listings, plus photos stored in the old per-listing folders.
+  await step('items', async () => {
+    const snap = await db.collection('items').where('seller_id', '==', userId).get();
+    for (const doc of snap.docs) {
+      const images = Array.isArray(doc.get('images')) ? doc.get('images') : [];
+      const paths = [doc.get('image_url'), ...images.map((i: any) => (i && i.url) || i)]
+        .map(storagePathFromUrl)
+        .filter((p): p is string => !!p && p.startsWith('item-photos/'));
+      await Promise.all([...new Set(paths)].map(p => bucket.file(p).delete().catch(() => null)));
+      await doc.ref.delete();
+    }
+    return snap.size;
+  });
+
+  await step('interestsAsBuyer', () => deleteQuery(db.collection('interests').where('buyer_id', '==', userId)));
+  await step('interestsAsSeller', () => deleteQuery(db.collection('interests').where('seller_id', '==', userId)));
+
+  // Chats the user was in, including every message in them.
+  await step('chats', async () => {
+    const snap = await db.collection('chats').where('participants', 'array-contains', userId).get();
+    for (const doc of snap.docs) await db.recursiveDelete(doc.ref);
+    return snap.size;
+  });
+
+  // Photos in the user's own folders (new layout and profile photos).
+  await step('itemPhotos', () => bucket.deleteFiles({ prefix: `item-photos/${userId}/` }));
+  await step('profilePhotos', () => bucket.deleteFiles({ prefix: `profile-photos/${userId}/` }));
+
+  await step('pushTokens', () => deleteQuery(db.collection('pushTokens').where('userId', '==', userId)));
+  await step('interactions', () => deleteQuery(db.collection('interactions').where('userId', '==', userId)));
+  await step('profile', () => db.collection('users').doc(userId).delete());
+
+  console.log(`Cleaned up data for deleted user ${userId}:`, JSON.stringify(results));
 });
 export { suggestListing } from './suggestListing';
