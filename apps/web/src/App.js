@@ -20,6 +20,7 @@ import BottomNavigation from './components/BottomNavigation';
 import CloseButton from './components/CloseButton';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorScreen from './components/ErrorScreen';
+import { publishListing } from './utils/publishListing';
 
 // Safely parse a JSON value from localStorage. `|| '{}'` only covers a MISSING
 // key, not a corrupt/truncated value — an unguarded JSON.parse in a render or
@@ -5890,28 +5891,12 @@ if (!appState.showAddItem) {
               const listingId = 'listing_' + Date.now();
               const sellerId = user?.uid || user?.id || 'user123';
 
-              // Upload each photo to Firebase Storage and keep only the (tiny)
-              // download URL. Storing base64 photos in the listing bloats
-              // localStorage/Firestore past their limits, so listings silently
-              // failed to persist. Falls back to the data URL if an upload fails
-              // (so the photo still shows this session).
-              updateState({ loading: true });
-              const uploadedImages = [];
-              for (let i = 0; i < appState.selectedImages.length; i++) {
-                const img = appState.selectedImages[i];
-                let finalUrl = img.url;
-                try {
-                  const res = await firebaseNative.uploadDataUrl(`item-photos/${listingId}/${i}_${Date.now()}.jpg`, img.url);
-                  if (res && res.success && res.url) finalUrl = res.url;
-                } catch (e) {
-                  console.warn('Listing photo upload failed; keeping local image:', e?.message);
-                }
-                uploadedImages.push({ url: finalUrl, name: img.name });
-              }
-              updateState({ loading: false });
-
-              // Create new listing object
-              const newListing = {
+              // Publish only when every photo uploads AND the shared Firestore
+              // record is written. Previously failures fell back to device-only
+              // copies while still telling the seller it was listed, so buyers
+              // never saw it. On failure, keep the form so the seller can retry.
+              if (appState.loading) return;
+              const draftListing = {
                 id: listingId,
                 title: SecurityUtils.sanitizeInputFinal(appState.newItemTitle),
                 price: appState.newItemPrice,
@@ -5921,33 +5906,25 @@ if (!appState.showAddItem) {
                 // also set `location` since the feed filter checks city||location
                 location: SecurityUtils.sanitizeInputFinal(appState.newItemCity),
                 description: SecurityUtils.sanitizeInputFinal(appState.newItemDescription),
-                images: uploadedImages,
-                // The feed/saved cards render item.image_url; set it to the first
-                // photo so listings actually show their image (not just `images[]`).
-                image_url: (uploadedImages[0] && uploadedImages[0].url) || '',
                 seller_id: sellerId,
                 seller_name: myDisplayName,
                 created_at: Date.now(),
                 status: 'active'
               };
-
-              // Persist to the shared Firestore items collection (REST, works on
-              // iOS) so the listing reaches EVERY user's feed cross-device, not
-              // just this device. Photos are already Storage URLs (small). Falls
-              // back to the local object if the write fails, so the listing still
-              // shows + persists locally.
-              let savedListing = newListing;
+              updateState({ loading: true });
+              let published;
               try {
-                const res = await firebaseNative.createItem(newListing);
-                if (res && res.success && res.item) {
-                  savedListing = { ...newListing, ...res.item };
-                } else {
-                  // Backend unavailable (e.g. rules not deployed) — keep a local copy.
-                  await DataService.createItem(newListing).catch(() => {});
-                }
-              } catch (err) {
-                console.warn('createItem failed; keeping listing locally:', err?.message);
+                published = await publishListing(firebaseNative, draftListing, appState.selectedImages);
+              } finally {
+                updateState({ loading: false });
               }
+              if (!published.success) {
+                alert(published.stage === 'upload'
+                  ? "Your photos didn't upload, so the item isn't listed yet. Check your connection and tap List Item again."
+                  : "We couldn't save your listing, so it isn't live yet. Check your connection and tap List Item again.");
+                return;
+              }
+              const savedListing = published.item;
 
               // Surface it in the buyer feed immediately. Merge onto the CURRENT
               // feed (seeded items, or the mock fallback when seeded is empty) so
@@ -5984,20 +5961,20 @@ if (!appState.showAddItem) {
 
               alert('Item listed successfully! 🎉');
             }}
-            disabled={!appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0}
+            disabled={appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0}
             style={{
               width: '100%',
-              background: (!appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? '#ccc' : '#4CAF50',
+              background: (appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? '#ccc' : '#4CAF50',
               color: 'white',
               border: 'none',
               borderRadius: '12px',
               padding: '15px',
               fontSize: '16px',
               fontWeight: 'bold',
-              cursor: (!appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? 'not-allowed' : 'pointer'
+              cursor: (appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0) ? 'not-allowed' : 'pointer'
             }}
           >
-            List Item
+            {appState.loading ? 'Listing…' : 'List Item'}
           </button>
         </div>
       )}
