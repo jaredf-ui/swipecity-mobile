@@ -284,20 +284,20 @@ const AuthModal = ({ isOpen, onClose }) => {
               justifyContent: 'center'
             }}
           >
-            <X size={24} color="#666" />
+            <X size={24} color="#4A4A4A" />
           </button>
           
           <h2 id="auth-modal-title" style={{
             fontSize: '24px',
             fontWeight: 'bold',
             margin: 0,
-            color: '#333'
+            color: '#111111'
           }}>
             {mode === 'signin' ? 'Welcome Back' : mode === 'signup' ? 'Create Account' : 'Reset Password'}
           </h2>
           <p style={{
             fontSize: '14px',
-            color: '#666',
+            color: '#4A4A4A',
             marginTop: '8px'
           }}>
             {mode === 'signin' 
@@ -370,7 +370,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 }}
                 onMouseOver={(e) => {
                   if (!loading) {
-                    e.target.style.backgroundColor = '#f8f9fa';
+                    e.target.style.backgroundColor = '#F4F4F2';
                     e.target.style.boxShadow = '0 4px 8px rgba(0,0,0,0.15)';
                   }
                 }}
@@ -395,7 +395,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 display: 'flex',
                 alignItems: 'center',
                 margin: '0 0 24px 0',
-                color: '#666',
+                color: '#4A4A4A',
                 fontSize: '14px'
               }}>
                 <div style={{
@@ -427,7 +427,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   fontSize: '14px',
                   fontWeight: '500',
                   marginBottom: '8px',
-                  color: '#333'
+                  color: '#111111'
                 }}>
                   Full Name
                 </label>
@@ -439,7 +439,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#999'
+                    color: '#6B6B6B'
                   }} />
                   <input id="sc-auth-name"
                     type="text"
@@ -451,8 +451,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                     style={{
                       width: '100%',
                       padding: '12px 12px 12px 40px',
-                      borderRadius: '8px',
-                      border: '1px solid #ddd',
+                      borderRadius: '12px',
+                      border: '2px solid #111111',
                       fontSize: '16px',
                       outline: 'none',
                       transition: 'border-color 0.2s',
@@ -470,7 +470,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 fontSize: '14px',
                 fontWeight: '500',
                 marginBottom: '8px',
-                color: '#333'
+                color: '#111111'
               }}>
                 Email Address
               </label>
@@ -482,7 +482,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   left: '12px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#999'
+                  color: '#6B6B6B'
                 }} />
                 <input id="sc-auth-email"
                   type="email"
@@ -494,8 +494,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                   style={{
                     width: '100%',
                     padding: '12px 12px 12px 40px',
-                    borderRadius: '8px',
-                    border: '1px solid #ddd',
+                    borderRadius: '12px',
+                    border: '2px solid #111111',
                     fontSize: '16px',
                     outline: 'none',
                     transition: 'border-color 0.2s',
@@ -513,7 +513,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   fontSize: '14px',
                   fontWeight: '500',
                   marginBottom: '8px',
-                  color: '#333'
+                  color: '#111111'
                 }}>
                   Password
                 </label>
@@ -525,7 +525,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#999'
+                    color: '#6B6B6B'
                   }} />
                   <input id="sc-auth-password"
                     type={showPassword ? 'text' : 'password'}
@@ -537,8 +537,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                     style={{
                       width: '100%',
                       padding: '12px 40px',
-                      borderRadius: '8px',
-                      border: '1px solid #ddd',
+                      borderRadius: '12px',
+                      border: '2px solid #111111',
                       fontSize: '16px',
                       outline: 'none',
                       transition: 'border-color 0.2s',
@@ -557,7 +557,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                       border: 'none',
                       cursor: 'pointer',
                       padding: '4px',
-                      color: '#999'
+                      color: '#6B6B6B'
                     }}
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -574,7 +574,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   fontSize: '14px',
                   fontWeight: '500',
                   marginBottom: '8px',
-                  color: '#333'
+                  color: '#111111'
                 }}>
                   Confirm Password
                 </label>
@@ -586,7 +586,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#999'
+                    color: '#6B6B6B'
                   }} />
                   <input id="sc-auth-confirm"
                     type={showConfirmPassword ? 'text' : 'password'}
@@ -598,8 +598,8 @@ const AuthModal = ({ isOpen, onClose }) => {
                     style={{
                       width: '100%',
                       padding: '12px 40px',
-                      borderRadius: '8px',
-                      border: '1px solid #ddd',
+                      borderRadius: '12px',
+                      border: '2px solid #111111',
                       fontSize: '16px',
                       outline: 'none',
                       transition: 'border-color 0.2s',
@@ -618,7 +618,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                       border: 'none',
                       cursor: 'pointer',
                       padding: '4px',
-                      color: '#999'
+                      color: '#6B6B6B'
                     }}
                   >
                     {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -643,7 +643,10 @@ const AuthModal = ({ isOpen, onClose }) => {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#007AFF',
+                    color: '#111111',
+                    textDecoration: 'underline',
+                    textDecorationColor: '#FFC20E',
+                    textDecorationThickness: '3px',
                     fontSize: '14px',
                     cursor: 'pointer',
                     textDecoration: 'underline'
@@ -663,7 +666,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                 padding: '14px',
                 borderRadius: '12px',
                 border: 'none',
-                background: loading ? '#ccc' : '#007AFF',
+                background: loading ? '#E2E2E2' : '#111111',
                 color: 'white',
                 fontSize: '16px',
                 fontWeight: '600',
@@ -693,7 +696,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             {mode === 'signin' ? (
               <p style={{
                 fontSize: '14px',
-                color: '#666'
+                color: '#4A4A4A'
               }}>
                 Don't have an account?{' '}
                 <button
@@ -706,7 +709,10 @@ const AuthModal = ({ isOpen, onClose }) => {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#007AFF',
+                    color: '#111111',
+                    textDecoration: 'underline',
+                    textDecorationColor: '#FFC20E',
+                    textDecorationThickness: '3px',
                     cursor: 'pointer',
                     fontWeight: '600',
                     textDecoration: 'underline'
@@ -718,7 +724,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             ) : mode === 'signup' ? (
               <p style={{
                 fontSize: '14px',
-                color: '#666'
+                color: '#4A4A4A'
               }}>
                 Already have an account?{' '}
                 <button
@@ -731,7 +737,10 @@ const AuthModal = ({ isOpen, onClose }) => {
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#007AFF',
+                    color: '#111111',
+                    textDecoration: 'underline',
+                    textDecorationColor: '#FFC20E',
+                    textDecorationThickness: '3px',
                     cursor: 'pointer',
                     fontWeight: '600',
                     textDecoration: 'underline'
@@ -751,7 +760,10 @@ const AuthModal = ({ isOpen, onClose }) => {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#007AFF',
+                  color: '#111111',
+                    textDecoration: 'underline',
+                    textDecorationColor: '#FFC20E',
+                    textDecorationThickness: '3px',
                   cursor: 'pointer',
                   fontSize: '14px',
                   textDecoration: 'underline'

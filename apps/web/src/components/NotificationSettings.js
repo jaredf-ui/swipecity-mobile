@@ -56,11 +56,11 @@ const NotificationSettings = ({ user, onClose }) => {
   const getPermissionColor = () => {
     switch (permission) {
       case 'granted':
-        return '#4CAF50';
+        return '#111111';
       case 'denied':
-        return '#f44336';
+        return '#D92D20';
       default:
-        return '#ff9800';
+        return '#B54708';
     }
   };
 
@@ -103,7 +103,7 @@ const NotificationSettings = ({ user, onClose }) => {
               border: 'none',
               fontSize: '24px',
               cursor: 'pointer',
-              color: '#666',
+              color: '#4A4A4A',
               padding: '5px'
             }}
           >
@@ -113,7 +113,7 @@ const NotificationSettings = ({ user, onClose }) => {
 
         {/* Permission Status */}
         <div style={{
-          background: '#f8f9fa',
+          background: '#F4F4F2',
           borderRadius: '15px',
           padding: '20px',
           marginBottom: '25px',
@@ -133,7 +133,7 @@ const NotificationSettings = ({ user, onClose }) => {
               onClick={handleRequestPermission}
               disabled={loading || permission === 'denied'}
               style={{
-                background: permission === 'denied' ? '#ccc' : '#667eea',
+                background: permission === 'denied' ? '#ccc' : '#111111',
                 color: 'white',
                 border: 'none',
                 borderRadius: '25px',
@@ -151,7 +151,7 @@ const NotificationSettings = ({ user, onClose }) => {
           {permission === 'denied' && (
             <p style={{
               fontSize: '12px',
-              color: '#666',
+              color: '#4A4A4A',
               margin: '10px 0 0 0',
               lineHeight: '1.4'
             }}>
@@ -162,7 +162,7 @@ const NotificationSettings = ({ user, onClose }) => {
           {!isSupported && (
             <p style={{
               fontSize: '12px',
-              color: '#666',
+              color: '#4A4A4A',
               margin: '10px 0 0 0'
             }}>
               Your browser doesn't support push notifications.
@@ -172,7 +172,7 @@ const NotificationSettings = ({ user, onClose }) => {
 
         {/* Notification Preferences */}
         <div style={{ marginBottom: '20px' }}>
-          <h3 style={{ fontSize: '16px', marginBottom: '15px', color: '#333' }}>
+          <h3 style={{ fontSize: '16px', marginBottom: '15px', color: '#111111' }}>
             What would you like to be notified about?
           </h3>
 
@@ -208,7 +208,7 @@ const NotificationSettings = ({ user, onClose }) => {
                 <div style={{ fontWeight: 'bold', marginBottom: '3px' }}>
                   {title}
                 </div>
-                <div style={{ fontSize: '12px', color: '#666' }}>
+                <div style={{ fontSize: '12px', color: '#4A4A4A' }}>
                   {description}
                 </div>
               </div>
@@ -232,7 +232,7 @@ const NotificationSettings = ({ user, onClose }) => {
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  backgroundColor: settings[key] ? '#667eea' : '#ccc',
+                  backgroundColor: settings[key] ? '#111111' : '#ccc',
                   borderRadius: '12px',
                   transition: 'all 0.2s ease'
                 }}>
@@ -265,7 +265,7 @@ const NotificationSettings = ({ user, onClose }) => {
             }}
             style={{
               width: '100%',
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              background: '#111111',
               color: 'white',
               border: 'none',
               borderRadius: '15px',

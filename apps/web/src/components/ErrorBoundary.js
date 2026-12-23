@@ -33,7 +33,7 @@ class ErrorBoundary extends React.Component {
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          background: '#111111',
           color: 'white'
         }}>
           <div style={{
@@ -56,7 +56,7 @@ class ErrorBoundary extends React.Component {
               }}
               style={{
                 background: 'rgba(255,255,255,0.9)',
-                color: '#667eea',
+                color: '#111111',
                 border: 'none',
                 borderRadius: '25px',
                 padding: '12px 30px',

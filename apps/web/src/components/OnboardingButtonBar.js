@@ -31,7 +31,7 @@ const OnboardingButtonBar = ({
             onClick={onBack}
             style={{
               background: 'rgba(255,255,255,0.8)',
-              color: '#666',
+              color: '#4A4A4A',
               border: '1px solid rgba(0,0,0,0.08)',
               borderRadius: '16px',
               padding: '12px 20px',
@@ -50,7 +50,7 @@ const OnboardingButtonBar = ({
             onClick={onSkip}
             style={{
               background: 'rgba(255,255,255,0.6)',
-              color: '#888',
+              color: '#6B6B6B',
               border: '1px solid rgba(0,0,0,0.06)',
               borderRadius: '16px',
               padding: '12px 20px',
@@ -71,7 +71,7 @@ const OnboardingButtonBar = ({
         <button
           onClick={onNext}
           style={{
-            background: 'linear-gradient(135deg, #4CAF50, #45a049)',
+            background: '#111111',
             color: 'white',
             border: 'none',
             borderRadius: '16px',

@@ -11,3 +11,11 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Transit look: form controls use the app font too (browsers don't inherit it by default). */
+button, input, select, textarea {
+  font-family: inherit;
+}
+input[type="range"], input[type="checkbox"], input[type="radio"] {
+  accent-color: #111111;
+}

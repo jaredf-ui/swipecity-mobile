@@ -10,7 +10,7 @@ const LoadingScreen = () => (
     backgroundColor: '#f8fafc',
     flexDirection: 'column'
   }}>
-    <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#667eea', marginBottom: '10px' }}>
+    <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111', marginBottom: '10px' }}>
       SwipeCity
     </div>
     <div style={{ color: '#64748b' }}>

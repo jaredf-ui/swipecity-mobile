@@ -22,6 +22,7 @@ import LoadingScreen from './components/LoadingScreen';
 import ErrorScreen from './components/ErrorScreen';
 import { publishListing } from './utils/publishListing';
 import { T, badgeFor } from './theme';
+import Glyph from './components/Glyph';
 
 // Safely parse a JSON value from localStorage. `|| '{}'` only covers a MISSING
 // key, not a corrupt/truncated value — an unguarded JSON.parse in a render or
@@ -1162,13 +1163,13 @@ const SwipeMarketplace = () => {
       !(i.status === 'accepted' && chatIds.has(firebaseNative.chatIdFor(myUid, i.sellerId, i.itemId))));
     if (visible.length === 0) return null;
     const statusLabel = {
-      pending: { text: 'Waiting for seller', color: '#ff9800' },
-      accepted: { text: 'Accepted · tap to chat', color: '#4CAF50' },
-      rejected: { text: 'Seller passed', color: '#999' }
+      pending: { text: 'Waiting for seller', color: '#B54708' },
+      accepted: { text: 'Accepted · tap to chat', color: '#111111' },
+      rejected: { text: 'Seller passed', color: '#6B6B6B' }
     };
     return (
       <div style={{ borderBottom: '6px solid #f3f3f7' }}>
-        <div style={{ padding: '12px 20px 6px', fontSize: '13px', fontWeight: 'bold', color: '#667eea' }}>
+        <div style={{ padding: '12px 20px 6px', fontSize: '13px', fontWeight: 'bold', color: '#111111' }}>
           Your interests
         </div>
         <div style={{ maxHeight: '230px', overflow: 'auto' }}>
@@ -1199,10 +1200,10 @@ const SwipeMarketplace = () => {
                   <div style={{ width: '44px', height: '44px', borderRadius: '8px', background: '#eee' }} />
                 )}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#333', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '14px', fontWeight: 600, color: '#111111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {i.itemTitle}
                   </div>
-                  <div style={{ fontSize: '12px', color: '#888' }}>{i.sellerName}</div>
+                  <div style={{ fontSize: '12px', color: '#6B6B6B' }}>{i.sellerName}</div>
                 </div>
                 <div style={{ fontSize: '12px', fontWeight: 'bold', color: st.color, textAlign: 'right' }}>
                   {st.text}
@@ -2069,7 +2070,7 @@ const handleUpdateListing = useCallback(() => {
     editImages: []
   });
   
-  alert('Listing updated successfully! 🎉');
+  alert('Listing updated successfully!');
 }, [appState.editingListing, appState.editTitle, appState.editPrice, appState.editDescription, appState.editCondition, appState.editImages, appState.userListings, updateState]);
 
 const handleDeleteListing = useCallback(async () => {
@@ -2243,7 +2244,7 @@ const saveSettings = useCallback(() => {
   setGlobalUser(updatedUser);
   console.log('After setGlobalUser, checking user state:', user);
   updateState({ showSettings: false });
-  alert('Settings saved! Your recommendations will update accordingly. 🎯');
+  alert('Settings saved! Your recommendations will update accordingly.');
 }, [user, appState.settingsCategories, appState.settingsPriceRange, appState.settingsLocationRadius, appState.settingsShoppingStyle, updateState]);
 
 // ✅ FIXED VERSION (what it should be)
@@ -2822,7 +2823,7 @@ if (!appState.showAddItem) {
       return (
         <div style={{
           minHeight: '100vh',
-          background: 'linear-gradient(135deg, #667eea, #764ba2)',
+          background: '#111111',
           color: 'white',
           padding: '20px',
           textAlign: 'center',
@@ -2833,7 +2834,7 @@ if (!appState.showAddItem) {
         }}>
           {/* Compact Header */}
           <div style={{ marginBottom: '15px' }}>
-            <div style={{ fontSize: '32px', marginBottom: '8px' }}>🛍️</div>
+            <Glyph name="bag" size={48} />
             <h1 style={{fontSize: '22px', marginBottom: '8px', margin: '0 0 8px 0', fontWeight: '700'}}>
               What are you shopping for?
             </h1>
@@ -2891,8 +2892,8 @@ if (!appState.showAddItem) {
                   style={{
                     padding: '12px 6px',
                     borderRadius: '8px',
-                    border: isSelected ? '2px solid #4CAF50' : '2px solid rgba(255,255,255,0.3)',
-                    background: isSelected ? 'rgba(76, 175, 80, 0.3)' : 'rgba(255,255,255,0.1)',
+                    border: isSelected ? '2px solid #111111' : '2px solid rgba(255,255,255,0.3)',
+                    background: isSelected ? 'rgba(17,17,17,0.2)' : 'rgba(255,255,255,0.1)',
                     color: 'white',
                     fontSize: '12px',
                     cursor: 'pointer',
@@ -2910,7 +2911,7 @@ if (!appState.showAddItem) {
                 >
                   {category.label}
                   {isSelected && (
-                    <span style={{ marginLeft: '5px', color: '#4CAF50' }}>✓</span>
+                    <span style={{ marginLeft: '5px', color: '#111111' }}>✓</span>
                   )}
                 </button>
               );
@@ -2936,7 +2937,7 @@ if (!appState.showAddItem) {
       return (
         <div style={{
           minHeight: '100vh',
-          background: 'linear-gradient(135deg, #f093fb, #f5576c)',
+          background: '#111111',
           color: 'white',
           padding: '20px',
           textAlign: 'center',
@@ -2944,7 +2945,7 @@ if (!appState.showAddItem) {
           paddingBottom: '140px' // Space for lower OnboardingButtonBar
         }}>
           <div style={{ marginBottom: '40px' }}>
-            <div style={{ fontSize: '48px', marginBottom: '20px' }}>💰</div>
+            <Glyph name="money" size={64} />
             <h1 style={{fontSize: '28px', marginBottom: '15px', margin: '0 0 15px 0', fontWeight: '700'}}>
               What's your budget?
             </h1>
@@ -3213,7 +3214,7 @@ if (!appState.showAddItem) {
       return (
         <div style={{
           minHeight: '100vh',
-          background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+          background: '#111111',
           color: 'white',
           padding: '15px',
           textAlign: 'center',
@@ -3223,7 +3224,7 @@ if (!appState.showAddItem) {
           paddingBottom: '140px' // Space for lower OnboardingButtonBar
         }}>
           <div style={{ marginBottom: '15px' }}>
-            <div style={{ fontSize: '36px', marginBottom: '10px' }}>📍</div>
+            <Glyph name="pin" size={52} />
             <h1 style={{fontSize: '24px', marginBottom: '8px', margin: '0 0 8px 0', fontWeight: '700'}}>
               Which cities do you want to shop?
             </h1>
@@ -3257,7 +3258,7 @@ if (!appState.showAddItem) {
                     }}
                     style={{
                       background: selected ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.2)',
-                      color: selected ? '#333' : 'white',
+                      color: selected ? '#111111' : 'white',
                       border: '1px solid rgba(255,255,255,0.5)',
                       borderRadius: '15px',
                       padding: '8px 12px',
@@ -3286,8 +3287,8 @@ if (!appState.showAddItem) {
       return (
         <div style={{
           minHeight: '100vh',
-          background: 'linear-gradient(135deg, #a8edea, #fed6e3)',
-          color: '#333',
+          background: '#FFC20E',
+          color: '#111111',
           padding: '20px',
           textAlign: 'center',
           display: 'flex',
@@ -3297,7 +3298,7 @@ if (!appState.showAddItem) {
           paddingBottom: '140px' // Space for lower OnboardingButtonBar
         }}>
           <div style={{ marginBottom: '30px' }}>
-            <div style={{ fontSize: '48px', marginBottom: '15px' }}>✨</div>
+            <Glyph name="spark" size={64} />
             <h1 style={{fontSize: '28px', marginBottom: '10px', margin: '0 0 10px 0', fontWeight: '700'}}>
               Final touches
             </h1>
@@ -3327,8 +3328,8 @@ if (!appState.showAddItem) {
                     key={condition.value}
                     onClick={() => updateState({ conditionPreference: condition.value })}
                     style={{
-                      background: appState.conditionPreference === condition.value ? '#667eea' : '#f5f5f5',
-                      color: appState.conditionPreference === condition.value ? 'white' : '#333',
+                      background: appState.conditionPreference === condition.value ? '#111111' : '#f5f5f5',
+                      color: appState.conditionPreference === condition.value ? 'white' : '#111111',
                       border: '1px solid #ddd',
                       borderRadius: '15px',
                       padding: '8px 12px',
@@ -3374,7 +3375,7 @@ if (!appState.showAddItem) {
                 console.error('❌ Failed to save preferences:', result.error);
               }
             }}
-            nextText="Start Shopping! 🎉"
+            nextText="Start shopping"
           />
         </div>
       );
@@ -3738,7 +3739,7 @@ if (!appState.showAddItem) {
                                 {seller.name}
                               </span>
                             </div>
-                            <div style={{ fontSize: '12px', color: '#666' }}>
+                            <div style={{ fontSize: '12px', color: '#4A4A4A' }}>
                               Seller since {new Date(seller.joinDate).getFullYear()}
                             </div>
                           </div>
@@ -4001,14 +4002,14 @@ if (!appState.showAddItem) {
               textAlign: 'center',
               maxWidth: '350px'
             }}>
-              <div style={{ fontSize: '60px', marginBottom: '20px' }}>🎉</div>
-              <h2 style={{ color: '#4CAF50', marginBottom: '15px', fontSize: '24px' }}>It's a Match!</h2>
+              <Glyph name="deal" size={72} />
+              <h2 style={{ color: '#111111', marginBottom: '15px', fontSize: '24px' }}>It's a Match!</h2>
               
               <div style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: '15px',
-                background: '#f8f9fa',
+                background: '#F4F4F2',
                 borderRadius: '15px',
                 padding: '15px',
                 marginBottom: '20px'
@@ -4024,17 +4025,17 @@ if (!appState.showAddItem) {
                   }}
                 />
                 <div style={{ textAlign: 'left', flex: 1 }}>
-                  <h4 style={{ margin: '0 0 5px 0', fontSize: '16px', color: '#333' }}>
+                  <h4 style={{ margin: '0 0 5px 0', fontSize: '16px', color: '#111111' }}>
                     {appState.matchedItem.title}
                   </h4>
-                  <p style={{ margin: 0, fontSize: '14px', color: '#666' }}>
+                  <p style={{ margin: 0, fontSize: '14px', color: '#4A4A4A' }}>
                     {appState.matchedItem.seller_name} wants to sell to you!
                   </p>
                 </div>
               </div>
 
-              <p style={{ color: '#666', marginBottom: '25px', fontSize: '16px' }}>
-                🎯 You both want to make this deal happen!
+              <p style={{ color: '#4A4A4A', marginBottom: '25px', fontSize: '16px' }}>
+                You both want to make this deal happen!
               </p>
               
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center' }}>
@@ -4042,7 +4043,7 @@ if (!appState.showAddItem) {
                   onClick={() => updateState({ showMatchAnimation: false, matchedItem: null })}
                   style={{
                     background: '#ddd',
-                    color: '#666',
+                    color: '#4A4A4A',
                     border: 'none',
                     borderRadius: '25px',
                     padding: '12px 20px',
@@ -4101,7 +4102,7 @@ if (!appState.showAddItem) {
                     });
                   }}
                   style={{
-                    background: '#4CAF50',
+                    background: '#111111',
                     color: 'white',
                     border: 'none',
                     borderRadius: '25px',
@@ -4169,8 +4170,8 @@ if (!appState.showAddItem) {
               boxShadow: '0 20px 40px rgba(0,0,0,0.3)',
               animation: 'slideUp 0.3s ease'
             }}>
-              <div style={{ fontSize: '48px', marginBottom: '15px' }}>💝</div>
-              <h3 style={{ margin: '0 0 10px 0', color: '#333', fontSize: '18px' }}>
+              <Glyph name="heart" size={64} />
+              <h3 style={{ margin: '0 0 10px 0', color: '#111111', fontSize: '18px' }}>
                 Interest Sent!
               </h3>
               
@@ -4191,23 +4192,23 @@ if (!appState.showAddItem) {
                   }}
                 />
                 <div style={{ textAlign: 'left', flex: 1 }}>
-                  <h4 style={{ margin: '0 0 3px 0', fontSize: '14px', color: '#333' }}>
+                  <h4 style={{ margin: '0 0 3px 0', fontSize: '14px', color: '#111111' }}>
                     {appState.interestedItem.title}
                   </h4>
-                  <p style={{ margin: 0, fontSize: '12px', color: '#666' }}>
+                  <p style={{ margin: 0, fontSize: '12px', color: '#4A4A4A' }}>
                     by {appState.interestedItem.seller_name}
                   </p>
                 </div>
               </div>
 
-              <p style={{ color: '#666', margin: '0 0 20px 0', fontSize: '14px' }}>
+              <p style={{ color: '#4A4A4A', margin: '0 0 20px 0', fontSize: '14px' }}>
                 The seller will review your interest and decide if they want to sell to you!
               </p>
               
               <button
                 onClick={closeInterestConfirmation}
                 style={{
-                  background: '#667eea',
+                  background: '#111111',
                   color: 'white',
                   border: 'none',
                   borderRadius: '12px',
@@ -4246,7 +4247,7 @@ if (!appState.showAddItem) {
               paddingTop: /android/i.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'android'
                 ? (isDevelopment ? 'max(60px, env(safe-area-inset-top) + 45px)' : 'max(30px, env(safe-area-inset-top) + 15px)') // Extra padding only in development
                 : 'max(15px, env(safe-area-inset-top))', // Original iOS padding
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              background: '#111111',
               color: 'white',
               display: 'flex',
               justifyContent: 'space-between',
@@ -4341,7 +4342,7 @@ if (!appState.showAddItem) {
               flex: 1,
               overflow: 'auto',
               padding: '20px',
-              background: '#f8f9fa'
+              background: '#F4F4F2'
             }}>
               {appState.activeChat && appState.activeChat.messages && appState.activeChat.messages.map(message => (
                 <div
@@ -4356,8 +4357,8 @@ if (!appState.showAddItem) {
                     maxWidth: '70%',
                     padding: '12px 16px',
                     borderRadius: '18px',
-                    background: message.sender_id === myUid ? '#4CAF50' : 'white',
-                    color: message.sender_id === myUid ? 'white' : '#333',
+                    background: message.sender_id === myUid ? '#111111' : '#F1F0EC',
+                    color: message.sender_id === myUid ? 'white' : '#111111',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
                   }}>
                     <p style={{ margin: '0 0 5px 0', fontSize: '14px' }}>{message.text}</p>
@@ -4408,7 +4409,7 @@ if (!appState.showAddItem) {
                 }}
                 disabled={!appState.newMessage.trim()}
                 style={{
-                  background: appState.newMessage.trim() ? '#4CAF50' : '#ddd',
+                  background: appState.newMessage.trim() ? '#111111' : '#ddd',
                   color: 'white',
                   border: 'none',
                   borderRadius: '50%',
@@ -4457,8 +4458,8 @@ if (!appState.showAddItem) {
                 flex: 1
               }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-                <h2 style={{ margin: 0, fontSize: '22px', color: '#333', fontWeight: '700' }}>
-                  ⚙️ Your Preferences
+                <h2 style={{ margin: 0, fontSize: '22px', color: '#111111', fontWeight: '700' }}>
+                  Your Preferences
                 </h2>
                 <button
                   onClick={() => updateState({ showSettings: false })}
@@ -4467,7 +4468,7 @@ if (!appState.showAddItem) {
                     border: 'none',
                     fontSize: '24px',
                     cursor: 'pointer',
-                    color: '#666'
+                    color: '#4A4A4A'
                   }}
                 >
                   ×
@@ -4476,8 +4477,8 @@ if (!appState.showAddItem) {
               
               {/* Search Keywords Section */}
               <div style={{ marginBottom: '30px' }}>
-                <h3 style={{ marginBottom: '10px', fontSize: '16px', color: '#333', fontWeight: '600' }}>
-                  🛍️ What are you shopping for?
+                <h3 style={{ marginBottom: '10px', fontSize: '16px', color: '#111111', fontWeight: '600' }}>
+                  What are you shopping for?
                 </h3>
                 <input
                   type="text"
@@ -4491,14 +4492,14 @@ if (!appState.showAddItem) {
                     border: '2px solid #e1e8ff',
                     fontSize: '16px',
                     outline: 'none',
-                    background: '#f8f9ff',
+                    background: '#F4F4F2',
                     boxSizing: 'border-box'
                   }}
                 />
                 {appState.searchKeywords && (
                   <p style={{
                     fontSize: '13px',
-                    color: '#667eea',
+                    color: '#111111',
                     marginTop: '8px',
                     fontStyle: 'italic'
                   }}>
@@ -4509,10 +4510,10 @@ if (!appState.showAddItem) {
 
               {/* Categories Section */}
               <div style={{ marginBottom: '30px' }}>
-                <h3 style={{ marginBottom: '10px', fontSize: '16px', color: '#333', fontWeight: '600' }}>
-                  🏷️ Your Interested Categories
+                <h3 style={{ marginBottom: '10px', fontSize: '16px', color: '#111111', fontWeight: '600' }}>
+                  Your Interested Categories
                 </h3>
-                <p style={{ fontSize: '13px', color: '#666', marginBottom: '15px' }}>
+                <p style={{ fontSize: '13px', color: '#4A4A4A', marginBottom: '15px' }}>
                   Select categories to see items you're interested in
                 </p>
                 {(() => {
@@ -4542,14 +4543,14 @@ if (!appState.showAddItem) {
                         <div style={{
                           marginBottom: '12px',
                           padding: '10px',
-                          background: '#f8f9ff',
+                          background: '#F4F4F2',
                           borderRadius: '8px',
                           border: '1px solid #e1e8ff'
                         }}>
-                          <div style={{ fontSize: '12px', marginBottom: '6px', color: '#667eea', fontWeight: 'bold' }}>
+                          <div style={{ fontSize: '12px', marginBottom: '6px', color: '#111111', fontWeight: 'bold' }}>
                             Selected ({selectedCategories.length}):
                           </div>
-                          <div style={{ fontSize: '11px', color: '#666', lineHeight: '1.4' }}>
+                          <div style={{ fontSize: '11px', color: '#4A4A4A', lineHeight: '1.4' }}>
                             {selectedCategories.map(cat => {
                               const category = shoppingCategories.find(c => c.id === cat);
                               return category ? category.label : '';
@@ -4579,9 +4580,9 @@ if (!appState.showAddItem) {
                               style={{
                                 padding: '10px 6px',
                                 borderRadius: '8px',
-                                border: isSelected ? '2px solid #667eea' : '2px solid #e1e8ff',
-                                background: isSelected ? 'rgba(102, 126, 234, 0.1)' : 'white',
-                                color: isSelected ? '#667eea' : '#333',
+                                border: isSelected ? '2px solid #111111' : '2px solid #e1e8ff',
+                                background: isSelected ? 'rgba(255,194,14,0.15)' : 'white',
+                                color: isSelected ? '#111111' : '#111111',
                                 fontSize: '11px',
                                 cursor: 'pointer',
                                 display: 'flex',
@@ -4608,21 +4609,21 @@ if (!appState.showAddItem) {
 
               {/* Budget Range Section */}
               <div style={{ marginBottom: '30px' }}>
-                <h3 style={{ marginBottom: '15px', fontSize: '16px', color: '#333', fontWeight: '600' }}>
-                  💰 Your Budget Range
+                <h3 style={{ marginBottom: '15px', fontSize: '16px', color: '#111111', fontWeight: '600' }}>
+                  Your Budget Range
                 </h3>
                 <div style={{ 
-                  background: '#f8f9ff', 
+                  background: '#F4F4F2', 
                   borderRadius: '15px', 
                   padding: '20px', 
                   border: '2px solid #e1e8ff'
                 }}>
-                  <div style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '15px', textAlign: 'center', color: '#333' }}>
+                  <div style={{ fontSize: '20px', fontWeight: 'bold', marginBottom: '15px', textAlign: 'center', color: '#111111' }}>
                     ${appState.minPrice} - ${appState.maxPrice}
                   </div>
                   
                   <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#666' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#4A4A4A' }}>
                       Minimum: ${appState.minPrice}
                     </label>
                     <input
@@ -4641,7 +4642,7 @@ if (!appState.showAddItem) {
                         width: '100%',
                         height: '20px',
                         borderRadius: '10px',
-                        background: '#e1e8ff',
+                        background: '#E2E2E2',
                         outline: 'none',
                         cursor: 'pointer',
                         WebkitAppearance: 'none',
@@ -4652,7 +4653,7 @@ if (!appState.showAddItem) {
                   </div>
                   
                   <div style={{ marginBottom: '15px' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#666' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: '#4A4A4A' }}>
                       Maximum: ${appState.maxPrice}
                     </label>
                     <input
@@ -4671,7 +4672,7 @@ if (!appState.showAddItem) {
                         width: '100%',
                         height: '20px',
                         borderRadius: '10px',
-                        background: '#e1e8ff',
+                        background: '#E2E2E2',
                         outline: 'none',
                         cursor: 'pointer',
                         WebkitAppearance: 'none',
@@ -4692,7 +4693,7 @@ if (!appState.showAddItem) {
                         key={preset.label}
                         onClick={() => updateState({ minPrice: preset.min, maxPrice: preset.max })}
                         style={{
-                          background: '#667eea',
+                          background: '#111111',
                           color: 'white',
                           border: 'none',
                           borderRadius: '12px',
@@ -4711,10 +4712,10 @@ if (!appState.showAddItem) {
 
               {/* Cities Section */}
               <div style={{ marginBottom: '30px' }}>
-                <h3 style={{ marginBottom: '5px', fontSize: '16px', color: '#333', fontWeight: '600' }}>
-                  📍 Cities I Shop In
+                <h3 style={{ marginBottom: '5px', fontSize: '16px', color: '#111111', fontWeight: '600' }}>
+                  Cities I Shop In
                 </h3>
-                <p style={{ margin: '0 0 15px 0', fontSize: '12px', color: '#666' }}>
+                <p style={{ margin: '0 0 15px 0', fontSize: '12px', color: '#4A4A4A' }}>
                   {(!appState.selectedCities || appState.selectedCities.length === 0)
                     ? 'Showing all cities. Tap cities to shop only those.'
                     : `Showing ${appState.selectedCities.length} ${appState.selectedCities.length === 1 ? 'city' : 'cities'}.`}
@@ -4731,9 +4732,9 @@ if (!appState.showAddItem) {
                           updateState({ selectedCities: next });
                         }}
                         style={{
-                          background: selected ? '#667eea' : '#f5f5f5',
-                          color: selected ? 'white' : '#333',
-                          border: '2px solid ' + (selected ? '#667eea' : '#ddd'),
+                          background: selected ? '#111111' : '#f5f5f5',
+                          color: selected ? 'white' : '#111111',
+                          border: '2px solid ' + (selected ? '#111111' : '#ddd'),
                           borderRadius: '15px',
                           padding: '8px 12px',
                           fontSize: '12px',
@@ -4752,7 +4753,7 @@ if (!appState.showAddItem) {
                     style={{
                       marginTop: '12px',
                       background: 'transparent',
-                      color: '#667eea',
+                      color: '#111111',
                       border: 'none',
                       fontSize: '13px',
                       cursor: 'pointer',
@@ -4767,8 +4768,8 @@ if (!appState.showAddItem) {
 
               {/* Condition Preference Section */}
               <div style={{ marginBottom: '30px' }}>
-                <h3 style={{ marginBottom: '15px', fontSize: '16px', color: '#333', fontWeight: '600' }}>
-                  ✨ Item Condition Preference
+                <h3 style={{ marginBottom: '15px', fontSize: '16px', color: '#111111', fontWeight: '600' }}>
+                  Item Condition Preference
                 </h3>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {[
@@ -4781,9 +4782,9 @@ if (!appState.showAddItem) {
                       key={condition.value}
                       onClick={() => updateState({ conditionPreference: condition.value })}
                       style={{
-                        background: appState.conditionPreference === condition.value ? '#667eea' : '#f5f5f5',
-                        color: appState.conditionPreference === condition.value ? 'white' : '#333',
-                        border: '2px solid ' + (appState.conditionPreference === condition.value ? '#667eea' : '#ddd'),
+                        background: appState.conditionPreference === condition.value ? '#111111' : '#f5f5f5',
+                        color: appState.conditionPreference === condition.value ? 'white' : '#111111',
+                        border: '2px solid ' + (appState.conditionPreference === condition.value ? '#111111' : '#ddd'),
                         borderRadius: '12px',
                         padding: '10px 15px',
                         fontSize: '13px',
@@ -4813,7 +4814,7 @@ if (!appState.showAddItem) {
                   style={{
                     flex: 1,
                     background: '#f5f5f5',
-                    color: '#666',
+                    color: '#4A4A4A',
                     border: '2px solid #ddd',
                     borderRadius: '15px',
                     padding: '15px',
@@ -4845,7 +4846,7 @@ if (!appState.showAddItem) {
                   }}
                   style={{
                     flex: 2,
-                    background: '#667eea',
+                    background: '#111111',
                     color: 'white',
                     border: 'none',
                     borderRadius: '15px',
@@ -4853,10 +4854,10 @@ if (!appState.showAddItem) {
                     fontWeight: '600',
                     cursor: 'pointer',
                     fontSize: '14px',
-                    boxShadow: '0 4px 15px rgba(102, 126, 234, 0.3)'
+                    boxShadow: '0 4px 15px rgba(17,17,17,0.3)'
                   }}
                 >
-                  💾 Save Preferences
+                  Save Preferences
                 </button>
               </div>
               </div>
@@ -4911,12 +4912,12 @@ if (!appState.showAddItem) {
               </button>
               
               {/* Tutorial Content */}
-              <div style={{ fontSize: '48px', marginBottom: '20px' }}>👋</div>
+              <Glyph name="wave" size={64} />
               <h2 style={{ 
                 marginBottom: '25px', 
                 fontSize: '24px', 
                 fontWeight: '700',
-                color: '#333'
+                color: '#111111'
               }}>
                 How to Use SwipeCity
               </h2>
@@ -4927,13 +4928,13 @@ if (!appState.showAddItem) {
                   alignItems: 'center', 
                   marginBottom: '15px',
                   padding: '15px',
-                  background: '#f8f9fa',
+                  background: '#F4F4F2',
                   borderRadius: '12px'
                 }}>
-                  <div style={{ fontSize: '24px', marginRight: '15px' }}>👈</div>
+                  <div aria-hidden="true" style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#111111', marginRight: '14px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></div>
                   <div>
                     <strong>Swipe Left (Pass)</strong><br/>
-                    <span style={{ color: '#666', fontSize: '14px' }}>Not interested in this item</span>
+                    <span style={{ color: '#4A4A4A', fontSize: '14px' }}>Not interested in this item</span>
                   </div>
                 </div>
                 
@@ -4942,13 +4943,13 @@ if (!appState.showAddItem) {
                   alignItems: 'center', 
                   marginBottom: '15px',
                   padding: '15px',
-                  background: '#f8f9fa',
+                  background: '#F4F4F2',
                   borderRadius: '12px'
                 }}>
-                  <div style={{ fontSize: '24px', marginRight: '15px' }}>👉</div>
+                  <div aria-hidden="true" style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#111111', marginRight: '14px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></div>
                   <div>
                     <strong>Swipe Right (Like)</strong><br/>
-                    <span style={{ color: '#666', fontSize: '14px' }}>Show interest in this item</span>
+                    <span style={{ color: '#4A4A4A', fontSize: '14px' }}>Show interest in this item</span>
                   </div>
                 </div>
                 
@@ -4957,19 +4958,19 @@ if (!appState.showAddItem) {
                   alignItems: 'center', 
                   marginBottom: '15px',
                   padding: '15px',
-                  background: '#f8f9fa',
+                  background: '#F4F4F2',
                   borderRadius: '12px'
                 }}>
-                  <div style={{ fontSize: '24px', marginRight: '15px' }}>🔖</div>
+                  <div aria-hidden="true" style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#FFC20E', border: '2px solid #111111', boxSizing: 'border-box', marginRight: '14px', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12v18l-6-4-6 4z" /></svg></div>
                   <div>
                     <strong>Save for Later</strong><br/>
-                    <span style={{ color: '#666', fontSize: '14px' }}>Tap the button to save items you want to consider</span>
+                    <span style={{ color: '#4A4A4A', fontSize: '14px' }}>Tap the button to save items you want to consider</span>
                   </div>
                 </div>
               </div>
               
               <p style={{ 
-                color: '#666', 
+                color: '#4A4A4A', 
                 fontSize: '14px', 
                 marginBottom: '25px',
                 fontStyle: 'italic'
@@ -4980,7 +4981,7 @@ if (!appState.showAddItem) {
               <button
                 onClick={hideSwipeTutorial}
                 style={{
-                  background: '#667eea',
+                  background: '#111111',
                   color: 'white',
                   border: 'none',
                   borderRadius: '25px',
@@ -5035,14 +5036,14 @@ if (!appState.showAddItem) {
               maxWidth: '300px'
             }}>
               <div style={{ fontSize: '40px', marginBottom: '20px' }}>⏰</div>
-              <h2 style={{ color: '#ff9800', marginBottom: '15px' }}>Daily Limit Reached!</h2>
-              <p style={{ color: '#666', marginBottom: '20px' }}>
+              <h2 style={{ color: '#B54708', marginBottom: '15px' }}>Daily Limit Reached!</h2>
+              <p style={{ color: '#4A4A4A', marginBottom: '20px' }}>
                 You've used all {appState.maxDailySwipes} interests for today. Come back tomorrow for more!
               </p>
               <button
                 onClick={() => updateState({ showLimitModal: false })}
                 style={{
-                  background: '#ff9800',
+                  background: '#B54708',
                   color: 'white',
                   border: 'none',
                   borderRadius: '25px',
@@ -5095,7 +5096,7 @@ if (!appState.showAddItem) {
           <div style={{
             flex: 1,
             padding: '20px',
-            background: '#f8f9fa',
+            background: '#F4F4F2',
             margin: /android/i.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'android'
               ? '40px 15px 5px 15px' // More top margin on Android to move down
               : '5px 15px', // Original iOS margin
@@ -5112,8 +5113,8 @@ if (!appState.showAddItem) {
               <button
                 onClick={() => updateState({ showMyListings: false, showAddItem: false })}
                 style={{
-                  background: !appState.showMyListings ? 'rgba(102, 126, 234, 0.9)' : 'rgba(255,255,255,0.3)',
-                  color: !appState.showMyListings ? 'white' : '#667eea',
+                  background: !appState.showMyListings ? '#111111' : 'rgba(255,255,255,0.3)',
+                  color: !appState.showMyListings ? 'white' : '#111111',
                   border: 'none',
                   borderRadius: '15px',
                   padding: '10px 20px',
@@ -5122,13 +5123,13 @@ if (!appState.showAddItem) {
                   fontWeight: 'bold'
                 }}
               >
-                📋 Sell Items
+                Sell Items
               </button>
               <button
                 onClick={() => updateState({ showMyListings: true, showAddItem: false })}
                 style={{
-                  background: appState.showMyListings ? 'rgba(102, 126, 234, 0.9)' : 'rgba(255,255,255,0.3)',
-                  color: appState.showMyListings ? 'white' : '#667eea',
+                  background: appState.showMyListings ? '#111111' : 'rgba(255,255,255,0.3)',
+                  color: appState.showMyListings ? 'white' : '#111111',
                   border: 'none',
                   borderRadius: '15px',
                   padding: '10px 20px',
@@ -5137,11 +5138,11 @@ if (!appState.showAddItem) {
                   fontWeight: 'bold'
                 }}
               >
-                📋 My Listings ({appState.userListings?.length || 0}){pendingIncomingCount > 0 ? ` · ${pendingIncomingCount} new` : ''}
+                My Listings ({appState.userListings?.length || 0}){pendingIncomingCount > 0 ? ` · ${pendingIncomingCount} new` : ''}
               </button>
             </div>
 
-            <h2 style={{ margin: '0 0 20px 0', color: '#333', fontSize: '24px' }}>My Listings</h2>
+            <h2 style={{ margin: '0 0 20px 0', color: '#111111', fontSize: '24px' }}>My Listings</h2>
             
 {appState.userListings && appState.userListings.length > 0 ? (
   <div style={{
@@ -5184,7 +5185,7 @@ if (!appState.showAddItem) {
           fontWeight: 'bold',
           zIndex: 1
         }}>
-          ✏️ EDIT
+          EDIT
         </div>
         
         <img
@@ -5200,7 +5201,7 @@ if (!appState.showAddItem) {
           <h3 style={{ 
             margin: '0 0 8px 0', 
             fontSize: '16px', 
-            color: '#333',
+            color: '#111111',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap'
@@ -5211,19 +5212,19 @@ if (!appState.showAddItem) {
             margin: '0 0 8px 0', 
             fontSize: '18px', 
             fontWeight: 'bold', 
-            color: '#4CAF50' 
+            color: '#111111' 
           }}>
             ${listing.price}
           </p>
           <p style={{ 
             margin: '0 0 8px 0', 
             fontSize: '14px', 
-            color: '#666' 
+            color: '#4A4A4A' 
           }}>
             {listing.condition}
           </p>
           <div style={{
-            background: listing.status === 'active' ? '#4CAF50' : '#ff9800',
+            background: listing.status === 'active' ? '#111111' : '#B54708',
             color: 'white',
             padding: '4px 8px',
             borderRadius: '6px',
@@ -5245,14 +5246,14 @@ if (!appState.showAddItem) {
                 <div style={{
                   marginTop: '15px',
                   padding: '12px',
-                  background: 'linear-gradient(135deg, #f8f9ff, #e8ecff)',
+                  background: '#F4F4F2',
                   borderRadius: '10px',
-                  border: '2px solid #667eea',
-                  boxShadow: '0 2px 8px rgba(102, 126, 234, 0.15)'
+                  border: '2px solid #111111',
+                  boxShadow: '0 2px 8px rgba(255,194,14,0.2)'
                 }}>
                   <div style={{
                     fontSize: '14px',
-                    color: '#667eea',
+                    color: '#111111',
                     fontWeight: 'bold',
                     marginBottom: '10px',
                     display: 'flex',
@@ -5269,7 +5270,7 @@ if (!appState.showAddItem) {
                     display: 'flex',
                     flexDirection: 'column',
                     scrollbarWidth: 'thin', // Firefox
-                    scrollbarColor: '#667eea transparent', // Firefox
+                    scrollbarColor: '#111111 transparent', // Firefox
                     paddingRight: '5px'
                   }}>
                     {listingInterests.map((interest, index) => {
@@ -5293,12 +5294,12 @@ if (!appState.showAddItem) {
                           transition: 'all 0.2s ease',
                           ':hover': {
                             transform: 'translateY(-1px)',
-                            boxShadow: '0 3px 10px rgba(102, 126, 234, 0.2)'
+                            boxShadow: '0 3px 10px rgba(255,194,14,0.25)'
                           }
                         }}
                         onMouseEnter={(e) => {
                           e.currentTarget.style.transform = 'translateY(-1px)';
-                          e.currentTarget.style.boxShadow = '0 3px 10px rgba(102, 126, 234, 0.2)';
+                          e.currentTarget.style.boxShadow = '0 3px 10px rgba(255,194,14,0.25)';
                         }}
                         onMouseLeave={(e) => {
                           e.currentTarget.style.transform = 'translateY(0)';
@@ -5319,16 +5320,16 @@ if (!appState.showAddItem) {
                           />
                           <div style={{ flex: 1 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                              <span style={{ fontSize: '14px', fontWeight: '600', color: '#333' }}>
+                              <span style={{ fontSize: '14px', fontWeight: '600', color: '#111111' }}>
                                 {interest.buyerName}
                               </span>
                               {buyer?.verified && (
-                                <span style={{ color: '#4CAF50', fontSize: '12px' }} title="Verified Buyer">✓</span>
+                                <span style={{ color: '#111111', fontSize: '12px' }} title="Verified Buyer">✓</span>
                               )}
                             </div>
                             {buyer && buyer.location && (
-                              <div style={{ fontSize: '11px', color: '#888', marginTop: '2px' }}>
-                                📍 {buyer.location}
+                              <div style={{ fontSize: '11px', color: '#6B6B6B', marginTop: '2px' }}>
+                                {buyer.location}
                               </div>
                             )}
                           </div>
@@ -5345,17 +5346,14 @@ if (!appState.showAddItem) {
                               color: '#555'
                             }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                                <span style={{ color: '#FFA726' }}>⭐</span>
-                                <span>{buyer.rating}/5</span>
-                                <span style={{ color: '#999' }}>({buyer.reviewCount})</span>
+                                <span style={{ fontWeight: 700, color: '#111111' }}>{buyer.rating}/5</span>
+                                <span style={{ color: '#6B6B6B' }}>({buyer.reviewCount})</span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                                <span>📦</span>
                                 <span>{buyer.totalPurchases} buys</span>
                               </div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                                <span>⚡</span>
-                                <span>{buyer.responseTime}</span>
+                                <span>Replies in {buyer.responseTime}</span>
                               </div>
                             </div>
                             
@@ -5363,13 +5361,13 @@ if (!appState.showAddItem) {
                             {buyer.bio && (
                               <div style={{
                                 fontSize: '11px',
-                                color: '#666',
+                                color: '#4A4A4A',
                                 fontStyle: 'italic',
                                 marginBottom: '6px',
                                 padding: '6px',
                                 background: '#f5f7ff',
                                 borderRadius: '4px',
-                                borderLeft: '3px solid #667eea'
+                                borderLeft: '3px solid #111111'
                               }}>
                                 "{buyer.bio.substring(0, 100)}{buyer.bio.length > 100 ? '...' : ''}"
                               </div>
@@ -5404,9 +5402,9 @@ if (!appState.showAddItem) {
                                     <span
                                       key={badge}
                                       style={{
-                                        background: badge === 'verified' ? '#4CAF50' : 
+                                        background: badge === 'verified' ? '#111111' : 
                                                   badge === 'reliable-buyer' ? '#2196F3' :
-                                                  badge === 'fast-responder' ? '#9C27B0' : '#666',
+                                                  badge === 'fast-responder' ? '#9C27B0' : '#4A4A4A',
                                         color: 'white',
                                         padding: '2px 4px',
                                         borderRadius: '3px',
@@ -5414,9 +5412,9 @@ if (!appState.showAddItem) {
                                         fontWeight: 'bold'
                                       }}
                                     >
-                                      {badge === 'verified' ? '🛡️ VERIFIED' :
-                                       badge === 'reliable-buyer' ? '👤 RELIABLE' :
-                                       badge === 'fast-responder' ? '⚡ FAST' :
+                                      {badge === 'verified' ? 'Verified' :
+                                       badge === 'reliable-buyer' ? 'Reliable' :
+                                       badge === 'fast-responder' ? 'Fast replies' :
                                        badge.toUpperCase()}
                                     </span>
                                   ))}
@@ -5434,7 +5432,7 @@ if (!appState.showAddItem) {
                             }}
                             style={{
                               flex: 1,
-                              background: 'linear-gradient(135deg, #4CAF50, #45a049)',
+                              background: '#111111',
                               color: 'white',
                               border: 'none',
                               borderRadius: '6px',
@@ -5443,7 +5441,7 @@ if (!appState.showAddItem) {
                               cursor: 'pointer',
                               fontWeight: 'bold',
                               transition: 'all 0.2s ease',
-                              boxShadow: '0 2px 4px rgba(76, 175, 80, 0.2)'
+                              boxShadow: '0 2px 4px rgba(17,17,17,0.15)'
                             }}
                             onMouseEnter={(e) => {
                               e.currentTarget.style.transform = 'scale(1.02)';
@@ -5461,7 +5459,7 @@ if (!appState.showAddItem) {
                             }}
                             style={{
                               flex: 1,
-                              background: 'linear-gradient(135deg, #ff6b6b, #f44336)',
+                              background: '#D92D20',
                               color: 'white',
                               border: 'none',
                               borderRadius: '6px',
@@ -5495,7 +5493,7 @@ if (!appState.showAddItem) {
           {listing.updated_at && (
             <div style={{
               fontSize: '10px',
-              color: '#999',
+              color: '#6B6B6B',
               marginTop: '8px'
             }}>
               Updated: {new Date(listing.updated_at).toLocaleDateString()}
@@ -5506,7 +5504,7 @@ if (!appState.showAddItem) {
     ))}
   </div>
 ) : (
-  <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+  <div style={{ textAlign: 'center', padding: '40px', color: '#4A4A4A' }}>
     <h3>No listings yet</h3>
     <p>Click "Sell Items" to create your first listing!</p>
   </div>
@@ -6040,7 +6038,7 @@ if (!appState.showAddItem) {
                 }
               }
 
-              alert('Item listed successfully! 🎉');
+              alert('Item listed successfully!');
             }}
             disabled={appState.loading || !appState.newItemTitle || !appState.newItemPrice || !appState.newItemCondition || !appState.newItemCity || !appState.selectedImages || appState.selectedImages.length === 0}
             style={{
@@ -6090,7 +6088,7 @@ if (!appState.showAddItem) {
               position: 'relative'
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '25px' }}>
-                <h2 style={{ margin: 0, color: '#333', fontSize: '22px' }}>Edit Listing</h2>
+                <h2 style={{ margin: 0, color: '#111111', fontSize: '22px' }}>Edit Listing</h2>
                 <button
                   onClick={() => updateState({ 
                     showEditModal: false, 
@@ -6106,7 +6104,7 @@ if (!appState.showAddItem) {
                     border: 'none',
                     fontSize: '24px',
                     cursor: 'pointer',
-                    color: '#666'
+                    color: '#4A4A4A'
                   }}
                 >
                   ×
@@ -6114,7 +6112,7 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#333', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
                   Title *
                 </label>
                 <input
@@ -6133,7 +6131,7 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#333', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
                   Price *
                 </label>
                 <input
@@ -6152,7 +6150,7 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '15px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#333', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
                   Condition *
                 </label>
                 <select
@@ -6176,7 +6174,7 @@ if (!appState.showAddItem) {
               </div>
 
               <div style={{ marginBottom: '20px' }}>
-                <label style={{ display: 'block', marginBottom: '5px', color: '#333', fontWeight: 'bold' }}>
+                <label style={{ display: 'block', marginBottom: '5px', color: '#111111', fontWeight: 'bold' }}>
                   Description
                 </label>
                 <textarea
@@ -6197,8 +6195,8 @@ if (!appState.showAddItem) {
 
               {/* Photo Editing Section */}
               <div style={{ marginBottom: '20px' }}>
-                <h3 style={{ color: '#333', marginBottom: '8px', fontSize: '16px' }}>Photos (up to 4)</h3>
-                <p style={{ color: '#666', fontSize: '12px', marginBottom: '15px' }}>
+                <h3 style={{ color: '#111111', marginBottom: '8px', fontSize: '16px' }}>Photos (up to 4)</h3>
+                <p style={{ color: '#4A4A4A', fontSize: '12px', marginBottom: '15px' }}>
                   First photo will be the main image. Tap ★ to see main photo.
                 </p>
                 <div style={{
@@ -6237,7 +6235,7 @@ if (!appState.showAddItem) {
                           position: 'absolute',
                           bottom: '5px',
                           left: '5px',
-                          background: index === 0 ? 'rgba(76, 175, 80, 0.9)' : 'rgba(102, 126, 234, 0.9)',
+                          background: index === 0 ? '#111111' : '#111111',
                           color: 'white',
                           border: 'none',
                           borderRadius: '8px',
@@ -6264,7 +6262,7 @@ if (!appState.showAddItem) {
                           position: 'absolute',
                           top: '5px',
                           right: '5px',
-                          background: 'rgba(244, 67, 54, 0.9)',
+                          background: '#D92D20',
                           color: 'white',
                           border: 'none',
                           borderRadius: '50%',
@@ -6298,8 +6296,8 @@ if (!appState.showAddItem) {
                         minWidth: '80px',
                         height: '80px'
                       }}>
-                        <Camera size={20} style={{ color: '#666', marginBottom: '3px' }} />
-                        <span style={{ fontSize: '10px', color: '#666', textAlign: 'center' }}>Gallery</span>
+                        <Camera size={20} style={{ color: '#4A4A4A', marginBottom: '3px' }} />
+                        <span style={{ fontSize: '10px', color: '#4A4A4A', textAlign: 'center' }}>Gallery</span>
                         <input
                           type="file"
                           accept="image/*"
@@ -6335,7 +6333,7 @@ if (!appState.showAddItem) {
                       
                       <div onClick={() => captureListingPhotoWithCamera('edit')} style={{
                         aspectRatio: '1/1',
-                        border: '2px dashed #4CAF50',
+                        border: '2px dashed #111111',
                         borderRadius: '10px',
                         display: 'flex',
                         flexDirection: 'column',
@@ -6347,8 +6345,8 @@ if (!appState.showAddItem) {
                         minWidth: '80px',
                         height: '80px'
                       }}>
-                        <Camera size={20} style={{ color: '#4CAF50', marginBottom: '3px' }} />
-                        <span style={{ fontSize: '10px', color: '#4CAF50', textAlign: 'center' }}>Camera</span>
+                        <Camera size={20} style={{ color: '#111111', marginBottom: '3px' }} />
+                        <span style={{ fontSize: '10px', color: '#111111', textAlign: 'center' }}>Camera</span>
                       </div>
                     </div>
                   )}
@@ -6359,7 +6357,7 @@ if (!appState.showAddItem) {
                 <button
                   onClick={handleDeleteListing}
                   style={{
-                    background: '#ff4444',
+                    background: '#D92D20',
                     color: 'white',
                     border: 'none',
                     borderRadius: '8px',
@@ -6369,7 +6367,7 @@ if (!appState.showAddItem) {
                     fontSize: '14px'
                   }}
                 >
-                  🗑️ Delete
+                  Delete
                 </button>
                 
                 <div style={{ display: 'flex', gap: '10px' }}>
@@ -6385,7 +6383,7 @@ if (!appState.showAddItem) {
                     })}
                     style={{
                       background: '#ddd',
-                      color: '#666',
+                      color: '#4A4A4A',
                       border: 'none',
                       borderRadius: '8px',
                       padding: '10px 15px',
@@ -6400,7 +6398,7 @@ if (!appState.showAddItem) {
                     onClick={handleUpdateListing}
                     disabled={!appState.editTitle || !appState.editPrice || !appState.editCondition}
                     style={{
-                      background: (!appState.editTitle || !appState.editPrice || !appState.editCondition) ? '#ccc' : '#4CAF50',
+                      background: (!appState.editTitle || !appState.editPrice || !appState.editCondition) ? '#ccc' : '#111111',
                       color: 'white',
                       border: 'none',
                       borderRadius: '8px',
@@ -6410,7 +6408,7 @@ if (!appState.showAddItem) {
                       fontSize: '14px'
                     }}
                   >
-                    💾 Save Changes
+                    Save Changes
                   </button>
                 </div>
               </div>
@@ -6438,13 +6436,13 @@ if (!appState.showAddItem) {
               paddingTop: /android/i.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'android'
                 ? (isDevelopment ? 'max(60px, env(safe-area-inset-top) + 45px)' : 'max(30px, env(safe-area-inset-top) + 15px)') // Extra padding only in development
                 : 'max(15px, env(safe-area-inset-top))', // Original iOS padding
-              background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+              background: '#111111',
               color: 'white',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <h2 style={{ margin: 0, fontSize: '20px' }}>💬 Messages</h2>
+              <h2 style={{ margin: 0, fontSize: '20px' }}>Messages</h2>
               <CloseButton 
                 onClick={() => {
                   console.log('Chat list close button clicked');
@@ -6481,14 +6479,14 @@ if (!appState.showAddItem) {
                       }}
                     />
                     <div style={{ flex: 1 }}>
-                      <h4 style={{ margin: 0, fontSize: '16px', color: '#333' }}>
-                        {isChatUnread(chat) && <span style={{ color: '#ff3b30', marginRight: '6px' }}>●</span>}
+                      <h4 style={{ margin: 0, fontSize: '16px', color: '#111111' }}>
+                        {isChatUnread(chat) && <span style={{ color: '#D92D20', marginRight: '6px' }}>●</span>}
                         {appState.currentMode === 'seller' 
                           ? chat.buyer_name 
                           : chat.seller_name}
                       </h4>
-                      <p style={{ margin: '0 0 5px 0', fontSize: '14px', color: '#666' }}>{chat.item_title}</p>
-                      <p style={{ margin: 0, fontSize: '14px', color: '#888' }}>{chat.last_message}</p>
+                      <p style={{ margin: '0 0 5px 0', fontSize: '14px', color: '#4A4A4A' }}>{chat.item_title}</p>
+                      <p style={{ margin: 0, fontSize: '14px', color: '#6B6B6B' }}>{chat.last_message}</p>
                     </div>
                   </div>
                 ))
@@ -6496,7 +6494,7 @@ if (!appState.showAddItem) {
                 <div style={{
                   padding: '60px 20px',
                   textAlign: 'center',
-                  color: '#666'
+                  color: '#4A4A4A'
                 }}>
                   <MessageCircle size={48} style={{ marginBottom: '20px', opacity: 0.5 }} />
                   <h3 style={{ marginBottom: '10px' }}>No messages yet</h3>
@@ -6534,7 +6532,7 @@ if (!appState.showAddItem) {
                     console.log('Profile close button clicked');
                     updateState({ showProfile: false });
                   }}
-                  color="#333"
+                  color="#111111"
                   backgroundColor="rgba(0,0,0,0.1)"
                 />
               </div>
@@ -6549,14 +6547,14 @@ if (!appState.showAddItem) {
                 >
                   <img
                     key={`profile-photo-${userProfile?.photoUpdatedAt || user?.photoUpdatedAt || appState.lastPhotoUpdate || appState.forcePhotoRefresh || 'default'}`}
-                    src={userProfile?.photoURL || userProfile?.avatar_url || user?.photoURL || user?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(userProfile?.displayName || user?.name || user?.displayName || user?.email || 'User')}&background=667eea&color=white&size=120`}
+                    src={userProfile?.photoURL || userProfile?.avatar_url || user?.photoURL || user?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(userProfile?.displayName || user?.name || user?.displayName || user?.email || 'User')}&background=FFC20E&color=111111&size=120`}
                     alt="Profile"
                     style={{
                       width: '120px',
                       height: '120px',
                       borderRadius: '50%',
                       objectFit: 'cover',
-                      border: '2px solid #667eea',
+                      border: '2px solid #111111',
                       opacity: appState.uploadingPhoto ? 0.7 : 1,
                       display: 'block'
                     }}
@@ -6569,7 +6567,7 @@ if (!appState.showAddItem) {
                     right: '-2px',
                     width: '24px',
                     height: '24px',
-                    background: '#667eea',
+                    background: '#FFC20E',
                     borderRadius: '50%',
                     display: 'flex',
                     alignItems: 'center',
@@ -6577,7 +6575,7 @@ if (!appState.showAddItem) {
                     border: '2px solid white',
                     fontSize: '12px'
                   }}>
-                    📷
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
                   </div>
                 </div>
                 <input
@@ -6741,7 +6739,7 @@ if (!appState.showAddItem) {
                   }}
                 />
                 <h4 style={{ margin: '0 0 5px 0' }}>{user?.username}</h4>
-                <p style={{ color: '#666', margin: '0 0 10px 0', fontSize: '14px' }}>{user?.email}</p>
+                <p style={{ color: '#4A4A4A', margin: '0 0 10px 0', fontSize: '14px' }}>{user?.email}</p>
                 
                 {/* Bio Section */}
                 <div style={{ marginBottom: '15px' }}>
@@ -6780,7 +6778,7 @@ if (!appState.showAddItem) {
                             });
                           }}
                           style={{
-                            background: '#f44336',
+                            background: '#D92D20',
                             color: 'white',
                             border: 'none',
                             borderRadius: '6px',
@@ -6859,7 +6857,7 @@ if (!appState.showAddItem) {
                             console.log(`📝 [${platform.toUpperCase()}] Bio saved and modal closed`);
                           }}
                           style={{
-                            background: '#4CAF50',
+                            background: '#111111',
                             color: 'white',
                             border: 'none',
                             borderRadius: '6px',
@@ -6882,7 +6880,7 @@ if (!appState.showAddItem) {
                       onClick={() => updateState({ editingBio: true, tempBio: user?.bio || '' })}
                       style={{ 
                         cursor: 'pointer',
-                        background: '#f8f9fa',
+                        background: '#F4F4F2',
                         padding: '10px',
                         borderRadius: '8px',
                         minHeight: '40px',
@@ -6893,7 +6891,7 @@ if (!appState.showAddItem) {
                       }}
                     >
                       <p style={{ 
-                        color: (user?.bio || appState.savedBio) ? '#333' : '#999', 
+                        color: (user?.bio || appState.savedBio) ? '#111111' : '#6B6B6B', 
                         margin: 0, 
                         fontSize: '12px', 
                         textAlign: 'center',
@@ -6913,7 +6911,7 @@ if (!appState.showAddItem) {
                       onClick={openSettings}
                       style={{
                         width: '100%',
-                        background: '#667eea',
+                        background: '#111111',
                         color: 'white',
                         border: 'none',
                         borderRadius: '10px',
@@ -6926,7 +6924,7 @@ if (!appState.showAddItem) {
                         gap: '8px'
                       }}
                     >
-                      ⚙️ Search Preferences
+                      Search Preferences
                     </button>
                   </div>
 
@@ -6943,8 +6941,8 @@ if (!appState.showAddItem) {
                         padding: '15px',
                         textAlign: 'center'
                       }}>
-                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#667eea' }}>12</div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>Active Listings</div>
+                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111' }}>12</div>
+                        <div style={{ fontSize: '12px', color: '#4A4A4A' }}>Active Listings</div>
                       </div>
                       
                       <div style={{
@@ -6953,8 +6951,8 @@ if (!appState.showAddItem) {
                         padding: '15px',
                         textAlign: 'center'
                       }}>
-                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#4CAF50' }}>8</div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>Sales Completed</div>
+                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111' }}>8</div>
+                        <div style={{ fontSize: '12px', color: '#4A4A4A' }}>Sales Completed</div>
                       </div>
                       
                       <div style={{
@@ -6963,8 +6961,8 @@ if (!appState.showAddItem) {
                         padding: '15px',
                         textAlign: 'center'
                       }}>
-                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#ff9800' }}>2.3h</div>
-                        <div style={{ fontSize: '12px', color: '#666' }}>Avg Response Time</div>
+                        <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#B54708' }}>2.3h</div>
+                        <div style={{ fontSize: '12px', color: '#4A4A4A' }}>Avg Response Time</div>
                       </div>
                     </div>
                   </div>
@@ -6973,7 +6971,7 @@ if (!appState.showAddItem) {
                     <button
                       style={{
                         width: '100%',
-                        background: '#4CAF50',
+                        background: '#111111',
                         color: 'white',
                         border: 'none',
                         borderRadius: '10px',
@@ -7017,9 +7015,9 @@ if (!appState.showAddItem) {
                 }}
                 style={{
                   width: '100%',
-                  background: '#ff4444',
-                  color: 'white',
-                  border: 'none',
+                  background: '#FFFFFF',
+                  color: '#111111',
+                  border: '2px solid #111111',
                   borderRadius: '10px',
                   padding: '12px',
                   fontWeight: 'bold',
@@ -7061,7 +7059,7 @@ if (!appState.showAddItem) {
             paddingTop: /android/i.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'android'
               ? (isDevelopment ? 'max(60px, env(safe-area-inset-top) + 45px)' : 'max(30px, env(safe-area-inset-top) + 15px)') // Extra padding only in development
               : 'max(15px, env(safe-area-inset-top))', // Original iOS padding
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            background: '#111111',
             color: 'white',
             display: 'flex',
             justifyContent: 'space-between',
@@ -7128,7 +7126,7 @@ if (!appState.showAddItem) {
             flex: 1,
             overflow: 'auto',
             padding: '20px',
-            background: '#f8f9fa'
+            background: '#F4F4F2'
           }}>
             {appState.activeChat && appState.activeChat.messages && appState.activeChat.messages.map(message => (
               <div
@@ -7143,8 +7141,8 @@ if (!appState.showAddItem) {
                   maxWidth: '70%',
                   padding: '12px 16px',
                   borderRadius: '18px',
-                  background: message.sender_id === myUid ? '#4CAF50' : 'white',
-                  color: message.sender_id === myUid ? 'white' : '#333',
+                  background: message.sender_id === myUid ? '#111111' : '#F1F0EC',
+                  color: message.sender_id === myUid ? 'white' : '#111111',
                   boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
                 }}>
                   <p style={{ margin: '0 0 5px 0', fontSize: '14px' }}>{message.text}</p>
@@ -7195,7 +7193,7 @@ if (!appState.showAddItem) {
               }}
               disabled={!appState.newMessage.trim()}
               style={{
-                background: appState.newMessage.trim() ? '#4CAF50' : '#ddd',
+                background: appState.newMessage.trim() ? '#111111' : '#ddd',
                 color: 'white',
                 border: 'none',
                 borderRadius: '50%',
@@ -7231,13 +7229,13 @@ if (!appState.showAddItem) {
             paddingTop: /android/i.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'android'
               ? (isDevelopment ? 'max(60px, env(safe-area-inset-top) + 45px)' : 'max(30px, env(safe-area-inset-top) + 15px)') // Extra padding only in development
               : 'max(15px, env(safe-area-inset-top))', // Original iOS padding
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            background: '#111111',
             color: 'white',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center'
           }}>
-            <h2 style={{ margin: 0, fontSize: '20px' }}>💬 Messages</h2>
+            <h2 style={{ margin: 0, fontSize: '20px' }}>Messages</h2>
             <CloseButton 
               onClick={() => {
                 updateState({ showChats: false });
@@ -7251,9 +7249,9 @@ if (!appState.showAddItem) {
               <div style={{
                 padding: '60px 20px',
                 textAlign: 'center',
-                color: '#666'
+                color: '#4A4A4A'
               }}>
-                <div style={{ fontSize: '48px', marginBottom: '20px' }}>💬</div>
+                <Glyph name="chat" size={64} />
                 <h3 style={{ marginBottom: '10px' }}>No messages yet</h3>
                 <p>Start swiping to connect with sellers!</p>
               </div>
@@ -7268,25 +7266,25 @@ if (!appState.showAddItem) {
                     cursor: 'pointer',
                     transition: 'background 0.2s ease'
                   }}
-                  onMouseOver={(e) => e.currentTarget.style.background = '#f8f9fa'}
+                  onMouseOver={(e) => e.currentTarget.style.background = '#F4F4F2'}
                   onMouseOut={(e) => e.currentTarget.style.background = 'white'}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <div>
                       <h4 style={{ margin: '0 0 5px 0', fontSize: '16px' }}>
-                        {isChatUnread(chat) && <span style={{ color: '#ff3b30', marginRight: '6px' }}>●</span>}
+                        {isChatUnread(chat) && <span style={{ color: '#D92D20', marginRight: '6px' }}>●</span>}
                         {appState.currentMode === 'seller' 
                           ? chat.buyer_name 
                           : chat.seller_name}
                       </h4>
-                      <p style={{ margin: '0 0 5px 0', fontSize: '14px', color: '#666' }}>{chat.item_title}</p>
-                      <p style={{ margin: 0, fontSize: '13px', color: '#888' }}>
+                      <p style={{ margin: '0 0 5px 0', fontSize: '14px', color: '#4A4A4A' }}>{chat.item_title}</p>
+                      <p style={{ margin: 0, fontSize: '13px', color: '#6B6B6B' }}>
                         {chat.messages && chat.messages.length > 0 
                           ? chat.messages[chat.messages.length - 1].text
                           : (chat.last_message || 'Start a conversation...')}
                       </p>
                     </div>
-                    <span style={{ fontSize: '12px', color: '#999' }}>
+                    <span style={{ fontSize: '12px', color: '#6B6B6B' }}>
                       {chat.messages && chat.messages.length > 0 
                         ? chat.messages[chat.messages.length - 1].timestamp
                         : (chat.timestamp || '')}
@@ -7325,7 +7323,7 @@ if (!appState.showAddItem) {
                 onClick={() => {
                   updateState({ showProfile: false });
                 }}
-                color="#333"
+                color="#111111"
                 backgroundColor="rgba(0,0,0,0.1)"
               />
             </div>
@@ -7342,14 +7340,14 @@ if (!appState.showAddItem) {
               >
                 <img
                   key={`seller-profile-photo-${userProfile?.photoUpdatedAt || user?.photoUpdatedAt || appState.lastPhotoUpdate || appState.forcePhotoRefresh || 'default'}`}
-                  src={userProfile?.photoURL || userProfile?.avatar_url || user?.photoURL || user?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(userProfile?.displayName || user?.name || user?.displayName || user?.email || 'User')}&background=667eea&color=white&size=120`}
+                  src={userProfile?.photoURL || userProfile?.avatar_url || user?.photoURL || user?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(userProfile?.displayName || user?.name || user?.displayName || user?.email || 'User')}&background=FFC20E&color=111111&size=120`}
                   alt="Profile"
                   style={{
                     width: '120px',
                     height: '120px',
                     borderRadius: '50%',
                     objectFit: 'cover',
-                    border: '2px solid #667eea',
+                    border: '2px solid #111111',
                     opacity: appState.uploadingPhoto ? 0.7 : 1,
                     display: 'block'
                   }}
@@ -7362,7 +7360,7 @@ if (!appState.showAddItem) {
                   right: '-2px',
                   width: '24px',
                   height: '24px',
-                  background: '#667eea',
+                  background: '#FFC20E',
                   borderRadius: '50%',
                   display: 'flex',
                   alignItems: 'center',
@@ -7370,7 +7368,7 @@ if (!appState.showAddItem) {
                   border: '2px solid white',
                   fontSize: '12px'
                 }}>
-                  📷
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111111" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
                 </div>
               </div>
               <input
@@ -7528,15 +7526,15 @@ if (!appState.showAddItem) {
                 }}
               />
               <h4 style={{ margin: '0 0 5px 0' }}>{user?.username}</h4>
-              <p style={{ color: '#666', margin: '0 0 5px 0', fontSize: '14px' }}>{user?.email}</p>
-              <p style={{ color: '#999', margin: '0 0 5px 0', fontSize: '11px', fontStyle: 'italic' }}>
+              <p style={{ color: '#4A4A4A', margin: '0 0 5px 0', fontSize: '14px' }}>{user?.email}</p>
+              <p style={{ color: '#6B6B6B', margin: '0 0 5px 0', fontSize: '11px', fontStyle: 'italic' }}>
                 {appState.uploadingPhoto ? '⏳ Uploading...' : 'Tap photo to change'}
               </p>
               
               {/* Photo Upload Status */}
               {appState.photoUploadMessage && (
                 <p style={{ 
-                  color: appState.photoUploadMessage.includes('failed') ? '#ef4444' : '#10b981', 
+                  color: appState.photoUploadMessage.includes('failed') ? '#D92D20' : '#10b981', 
                   margin: '0 0 10px 0', 
                   fontSize: '12px', 
                   fontWeight: '500',
@@ -7582,7 +7580,7 @@ if (!appState.showAddItem) {
                           });
                         }}
                         style={{
-                          background: '#f44336',
+                          background: '#D92D20',
                           color: 'white',
                           border: 'none',
                           borderRadius: '6px',
@@ -7650,7 +7648,7 @@ if (!appState.showAddItem) {
                           console.log(`📝 [${platform.toUpperCase()}] Bio saved and modal closed`);
                         }}
                         style={{
-                          background: '#4CAF50',
+                          background: '#111111',
                           color: 'white',
                           border: 'none',
                           borderRadius: '6px',
@@ -7673,7 +7671,7 @@ if (!appState.showAddItem) {
                     onClick={() => updateState({ editingBio: true, tempBio: user?.bio || '' })}
                     style={{ 
                       cursor: 'pointer',
-                      background: '#f8f9fa',
+                      background: '#F4F4F2',
                       padding: '10px',
                       borderRadius: '8px',
                       minHeight: '40px',
@@ -7684,7 +7682,7 @@ if (!appState.showAddItem) {
                     }}
                   >
                     <p style={{ 
-                      color: user?.bio ? '#333' : '#999', 
+                      color: user?.bio ? '#111111' : '#6B6B6B', 
                       margin: 0, 
                       fontSize: '12px', 
                       textAlign: 'center',
@@ -7704,7 +7702,7 @@ if (!appState.showAddItem) {
                   onClick={() => updateState({ showMyListings: true, showProfile: false })}
                   style={{
                     flex: 1,
-                    background: '#667eea',
+                    background: '#111111',
                     color: 'white',
                     border: 'none',
                     borderRadius: '8px',
@@ -7714,7 +7712,7 @@ if (!appState.showAddItem) {
                     fontSize: '12px'
                   }}
                 >
-                  📝 Manage
+                  Manage
                 </button>
                 
                 <button
@@ -7735,9 +7733,9 @@ if (!appState.showAddItem) {
                   }}
                   style={{
                     flex: 1,
-                    background: '#ef4444',
-                    color: 'white',
-                    border: 'none',
+                    background: '#FFFFFF',
+                    color: '#111111',
+                    border: '2px solid #111111',
                     borderRadius: '8px',
                     padding: '10px',
                     fontWeight: 'bold',
@@ -7745,7 +7743,7 @@ if (!appState.showAddItem) {
                     fontSize: '12px'
                   }}
                 >
-                  👋 Sign Out
+                  Sign Out
                 </button>
               </div>
             )}
@@ -7757,7 +7755,7 @@ if (!appState.showAddItem) {
                     onClick={openSettings}
                     style={{
                       width: '100%',
-                      background: '#667eea',
+                      background: '#111111',
                       color: 'white',
                       border: 'none',
                       borderRadius: '10px',
@@ -7770,7 +7768,7 @@ if (!appState.showAddItem) {
                       gap: '8px'
                     }}
                   >
-                    ⚙️ Search Preferences
+                    Search Preferences
                   </button>
                 </div>
 
@@ -7795,9 +7793,9 @@ if (!appState.showAddItem) {
                     }}
                     style={{
                       width: '100%',
-                      background: '#ef4444',
-                      color: 'white',
-                      border: 'none',
+                      background: '#FFFFFF',
+                      color: '#111111',
+                      border: '2px solid #111111',
                       borderRadius: '8px',
                       padding: '10px',
                       fontWeight: 'bold',
@@ -7805,7 +7803,7 @@ if (!appState.showAddItem) {
                       fontSize: '13px'
                     }}
                   >
-                    👋 Sign Out
+                    Sign Out
                   </button>
                   
                   <button
@@ -7850,7 +7848,7 @@ if (!appState.showAddItem) {
                     style={{
                       width: '100%',
                       background: 'transparent',
-                      color: '#ef4444',
+                      color: '#D92D20',
                       border: '1px solid #ef4444',
                       borderRadius: '8px',
                       padding: '10px',
@@ -7859,7 +7857,7 @@ if (!appState.showAddItem) {
                       fontSize: '13px'
                     }}
                   >
-                    🗑️ Delete Account
+                    Delete Account
                   </button>
                 </div>
               </>
@@ -7875,10 +7873,10 @@ if (!appState.showAddItem) {
                       padding: '15px',
                       textAlign: 'center'
                     }}>
-                      <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#667eea' }}>
+                      <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111' }}>
                         {appState.userListings?.filter(listing => listing.status === 'active').length || 0}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#666' }}>Active Listings</div>
+                      <div style={{ fontSize: '12px', color: '#4A4A4A' }}>Active Listings</div>
                     </div>
                     
                     <div style={{
@@ -7887,10 +7885,10 @@ if (!appState.showAddItem) {
                       padding: '15px',
                       textAlign: 'center'
                     }}>
-                      <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#4CAF50' }}>
+                      <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111' }}>
                         {appState.userListings?.filter(listing => listing.status === 'sold').length || 0}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#666' }}>Sales Completed</div>
+                      <div style={{ fontSize: '12px', color: '#4A4A4A' }}>Sales Completed</div>
                     </div>
                     
                     <div style={{
@@ -7899,7 +7897,7 @@ if (!appState.showAddItem) {
                       padding: '15px',
                       textAlign: 'center'
                     }}>
-                      <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#ff9800' }}>
+                      <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#B54708' }}>
                         {(() => {
                           // Calculate average response time from chat history
                           const chatsWithResponses = appState.chats?.filter(chat => 
@@ -7939,7 +7937,7 @@ if (!appState.showAddItem) {
                           }
                         })()}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#666' }}>Avg Response Time</div>
+                      <div style={{ fontSize: '12px', color: '#4A4A4A' }}>Avg Response Time</div>
                     </div>
                   </div>
                 </div>
@@ -7982,7 +7980,7 @@ if (!appState.showAddItem) {
                     style={{
                       width: '100%',
                       background: 'transparent',
-                      color: '#ef4444',
+                      color: '#D92D20',
                       border: '1px solid #ef4444',
                       borderRadius: '8px',
                       padding: '10px',
@@ -7991,7 +7989,7 @@ if (!appState.showAddItem) {
                       fontSize: '13px'
                     }}
                   >
-                    🗑️ Delete Account
+                    Delete Account
                   </button>
                 </div>
               </>
@@ -8011,7 +8009,7 @@ if (!appState.showAddItem) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#666',
+                  color: '#4A4A4A',
                   fontSize: '12px',
                   cursor: 'pointer',
                   textAlign: 'left',
@@ -8025,7 +8023,7 @@ if (!appState.showAddItem) {
                 style={{
                   background: 'none',
                   border: 'none',
-                  color: '#666',
+                  color: '#4A4A4A',
                   fontSize: '12px',
                   cursor: 'pointer',
                   textAlign: 'left',
@@ -8034,7 +8032,7 @@ if (!appState.showAddItem) {
               >
                 Terms of Service
               </button>
-              <div style={{ fontSize: '10px', color: '#999', marginTop: '8px' }}>
+              <div style={{ fontSize: '10px', color: '#6B6B6B', marginTop: '8px' }}>
                 SwipeCity v1.0.0
               </div>
             </div>
@@ -8093,7 +8091,7 @@ if (!appState.showAddItem) {
               justifyContent: 'space-between'
             }}>
               <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>
-                💾 Saved Items ({appState.savedItems.length}/{appState.maxDailySaves})
+                Saved Items ({appState.savedItems.length}/{appState.maxDailySaves})
               </h2>
               <button
                 onClick={() => updateState({ showSavedItems: false })}
@@ -8102,7 +8100,7 @@ if (!appState.showAddItem) {
                   border: 'none',
                   fontSize: '24px',
                   cursor: 'pointer',
-                  color: '#666'
+                  color: '#4A4A4A'
                 }}
               >
                 ×
@@ -8118,12 +8116,14 @@ if (!appState.showAddItem) {
                 onChange={(e) => updateState({ savedItemsSearchQuery: e.target.value })}
                 style={{
                   width: '100%',
+                  boxSizing: 'border-box',
+                  minHeight: '48px',
                   padding: '12px 15px',
-                  borderRadius: '10px',
-                  border: '1px solid #ddd',
-                  fontSize: '16px',
-                  outline: 'none'
+                  borderRadius: '24px',
+                  border: '2px solid #111111',
+                  fontSize: '16px'
                 }}
+                aria-label="Search saved items"
               />
             </div>
             
@@ -8137,7 +8137,7 @@ if (!appState.showAddItem) {
                 <div style={{
                   textAlign: 'center',
                   padding: '40px 20px',
-                  color: '#999'
+                  color: '#6B6B6B'
                 }}>
                   <p style={{ fontSize: '16px', marginBottom: '10px' }}>No saved items yet</p>
                   <p style={{ fontSize: '14px' }}>Items you save will appear here for easy comparison</p>
@@ -8181,7 +8181,7 @@ if (!appState.showAddItem) {
                           margin: '0 0 5px 0',
                           fontSize: '16px',
                           fontWeight: '600',
-                          color: '#333'
+                          color: '#111111'
                         }}>
                           {item.title}
                         </h3>
@@ -8189,14 +8189,14 @@ if (!appState.showAddItem) {
                           margin: '0 0 5px 0',
                           fontSize: '18px',
                           fontWeight: 'bold',
-                          color: '#4CAF50'
+                          color: '#111111'
                         }}>
                           ${item.price}
                         </p>
                         <p style={{
                           margin: 0,
                           fontSize: '12px',
-                          color: '#999'
+                          color: '#6B6B6B'
                         }}>
                           Saved {new Date(item.savedAt).toLocaleDateString()}
                         </p>
@@ -8218,7 +8218,7 @@ if (!appState.showAddItem) {
                             if (removeSavedItemFromProfile) removeSavedItemFromProfile(item.id);
                           }}
                           style={{
-                            background: '#667eea',
+                            background: '#111111',
                             color: 'white',
                             border: 'none',
                             borderRadius: '6px',
@@ -8228,7 +8228,7 @@ if (!appState.showAddItem) {
                             fontWeight: 'bold'
                           }}
                         >
-                          💝 Interest
+                          Interest
                         </button>
                         <button
                           onClick={(e) => {
@@ -8239,7 +8239,7 @@ if (!appState.showAddItem) {
                             if (removeSavedItemFromProfile) removeSavedItemFromProfile(item.id);
                           }}
                           style={{
-                            background: '#ff4444',
+                            background: '#D92D20',
                             color: 'white',
                             border: 'none',
                             borderRadius: '6px',
@@ -8249,7 +8249,7 @@ if (!appState.showAddItem) {
                             fontWeight: 'bold'
                           }}
                         >
-                          🗑️ Remove
+                          Remove
                         </button>
                       </div>
                     </div>
@@ -8283,10 +8283,10 @@ if (!appState.showAddItem) {
             width: '100%',
             textAlign: 'center'
           }}>
-            <h2 style={{ marginBottom: '15px', color: '#ff9800' }}>
+            <h2 style={{ marginBottom: '15px', color: '#B54708' }}>
               🚫 Daily Limit Reached
             </h2>
-            <p style={{ marginBottom: '20px', color: '#666' }}>
+            <p style={{ marginBottom: '20px', color: '#4A4A4A' }}>
               {appState.limitModalType === 'saves' 
                 ? `You've reached your daily limit of ${appState.maxDailySaves} saves.`
                 : appState.limitModalType === 'swipes'
@@ -8299,7 +8299,7 @@ if (!appState.showAddItem) {
             <button
               onClick={() => updateState({ showLimitModal: false, limitModalType: null })}
               style={{
-                background: '#667eea',
+                background: '#111111',
                 color: 'white',
                 border: 'none',
                 borderRadius: '25px',
@@ -8338,11 +8338,11 @@ if (!appState.showAddItem) {
             width: '100%',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '40px', marginBottom: '20px' }}>🚩</div>
-            <h2 style={{ color: '#ff5722', marginBottom: '15px', fontSize: '22px' }}>
+            <Glyph name="flag" size={60} />
+            <h2 style={{ color: '#B54708', marginBottom: '15px', fontSize: '22px' }}>
               Report Listing
             </h2>
-            <p style={{ color: '#666', marginBottom: '25px', fontSize: '14px' }}>
+            <p style={{ color: '#4A4A4A', marginBottom: '25px', fontSize: '14px' }}>
               Why are you reporting "{appState.reportingItem.title}"?
             </p>
             
@@ -8387,7 +8387,7 @@ if (!appState.showAddItem) {
                 style={{
                   flex: 1,
                   background: '#e0e0e0',
-                  color: '#666',
+                  color: '#4A4A4A',
                   border: 'none',
                   borderRadius: '25px',
                   padding: '12px 20px',
@@ -8422,7 +8422,7 @@ if (!appState.showAddItem) {
                 disabled={!appState.selectedReportReason}
                 style={{
                   flex: 1,
-                  background: appState.selectedReportReason ? '#ff5722' : '#ccc',
+                  background: appState.selectedReportReason ? '#B54708' : '#ccc',
                   color: 'white',
                   border: 'none',
                   borderRadius: '25px',
@@ -8545,7 +8545,7 @@ if (!appState.showAddItem) {
         }}>
           {/* Admin Dashboard Access for Mobile */}
           <div style={{
-            background: '#ff9800',
+            background: '#B54708',
             color: 'white',
             padding: '8px 12px',
             borderRadius: '20px',
@@ -8593,13 +8593,13 @@ if (!appState.showAddItem) {
                   border: 'none',
                   fontSize: '24px',
                   cursor: 'pointer',
-                  color: '#666'
+                  color: '#4A4A4A'
                 }}
               >
                 ×
               </button>
             </div>
-            <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#333' }}>
+            <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#111111' }}>
               <p><strong>Last Updated:</strong> August 2025</p>
               
               <h3>Introduction</h3>
@@ -8663,13 +8663,13 @@ if (!appState.showAddItem) {
                   border: 'none',
                   fontSize: '24px',
                   cursor: 'pointer',
-                  color: '#666'
+                  color: '#4A4A4A'
                 }}
               >
                 ×
               </button>
             </div>
-            <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#333' }}>
+            <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#111111' }}>
               <p><strong>Last Updated:</strong> August 2025</p>
               
               <h3>Agreement to Terms</h3>
@@ -8744,7 +8744,7 @@ class ErrorBoundary extends Component {
           padding: '20px',
           backgroundColor: '#f8fafc'
         }}>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#667eea', marginBottom: '10px' }}>
+          <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111', marginBottom: '10px' }}>
             SwipeCity
           </div>
           <div style={{ color: '#64748b', marginBottom: '20px', textAlign: 'center' }}>
@@ -8759,7 +8759,7 @@ class ErrorBoundary extends Component {
               }}
               style={{
                 padding: '12px 24px',
-                backgroundColor: '#667eea',
+                backgroundColor: '#111111',
                 color: 'white',
                 border: 'none',
                 borderRadius: '8px',

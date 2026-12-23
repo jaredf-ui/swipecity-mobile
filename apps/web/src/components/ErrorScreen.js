@@ -11,7 +11,7 @@ const ErrorScreen = ({ authError }) => (
     flexDirection: 'column',
     padding: '20px'
   }}>
-    <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#667eea', marginBottom: '10px' }}>
+    <div style={{ fontSize: '24px', fontWeight: 'bold', color: '#111111', marginBottom: '10px' }}>
       SwipeCity
     </div>
     <div style={{ color: '#64748b', marginBottom: '20px', textAlign: 'center' }}>
@@ -24,7 +24,7 @@ const ErrorScreen = ({ authError }) => (
       onClick={() => window.location.reload()}
       style={{
         padding: '12px 24px',
-        backgroundColor: '#667eea',
+        backgroundColor: '#111111',
         color: 'white',
         border: 'none',
         borderRadius: '8px',

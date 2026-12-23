@@ -88,8 +88,8 @@ export const MatchSuccessAnimation = ({ show, onComplete }) => {
         maxWidth: '300px'
       }}>
         <div style={{ fontSize: '80px', marginBottom: '20px' }}>🎉</div>
-        <h2 style={{ color: '#4CAF50', marginBottom: '10px' }}>It's a Match!</h2>
-        <p style={{ color: '#666' }}>You both liked each other</p>
+        <h2 style={{ color: '#111111', marginBottom: '10px' }}>It's a Match!</h2>
+        <p style={{ color: '#4A4A4A' }}>You both liked each other</p>
       </div>
     </div>
   );
