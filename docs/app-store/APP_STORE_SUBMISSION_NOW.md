@@ -89,8 +89,8 @@ Join thousands discovering the joy of swipe shopping!
 marketplace,local,buy,sell,swipe,shop,deals,secondhand,thrift,community
 ```
 
-**Support URL**: https://swipecity.app/support
-**Marketing URL**: https://swipecity.app
+**Support URL**: https://swipecity-marketplace.web.app/support
+**Marketing URL**: (none; leave blank)
 
 **Version**: 1.0
 **Copyright**: © 2024 Jared Feeny

@@ -24,6 +24,7 @@ import { publishListing } from './utils/publishListing';
 import { T, badgeFor } from './theme';
 import Glyph from './components/Glyph';
 import SafetySheet from './components/SafetySheet';
+import { SUPPORT_EMAIL, LEGAL_SITE } from './config/contact';
 
 // Safely parse a JSON value from localStorage. `|| '{}'` only covers a MISSING
 // key, not a corrupt/truncated value — an unguarded JSON.parse in a render or
@@ -8898,31 +8899,21 @@ if (!appState.showAddItem) {
               </button>
             </div>
             <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#111111' }}>
-              <p><strong>Last Updated:</strong> August 2025</p>
-              
-              <h3>Introduction</h3>
-              <p>SwipeCity respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, and protect your information when you use the SwipeCity mobile application.</p>
-              
-              <h3>Information We Collect</h3>
-              <h4>Personal Information</h4>
+              <p><strong>Last Updated:</strong> December 2026</p>
+              <h3>What we collect</h3>
               <ul>
-                <li><strong>Account Information:</strong> Email address, display name, and profile photo</li>
-                <li><strong>Profile Data:</strong> Shopping preferences, categories of interest, and onboarding responses</li>
-                <li><strong>User-Generated Content:</strong> Items you list for sale, photos you upload, and messages you send</li>
+                <li><strong>Account:</strong> your email address, name and optional profile photo</li>
+                <li><strong>Listings and messages:</strong> photos, details and the city you choose for listings, and your chats</li>
+                <li><strong>Activity:</strong> listings you like, save or pass on, interests, and the feed preferences you pick</li>
+                <li><strong>Safety:</strong> reports you make and people or listings you block</li>
               </ul>
-              
-              <h4>Usage Information</h4>
-              <ul>
-                <li><strong>App Activity:</strong> Items you view, like, or save</li>
-                <li><strong>Device Information:</strong> Device type, operating system, and app version</li>
-                <li><strong>Performance Data:</strong> App crashes and usage statistics (anonymized)</li>
-              </ul>
-              
-              <h3>How We Use Your Information</h3>
-              <p>We use your information to provide and improve the SwipeCity marketplace experience, enable communication between users, personalize your experience, and ensure platform safety.</p>
-              
+              <p>We don't collect your location, contacts, payment details or advertising identifiers, we don't show ads, and we don't sell your data or track you across other apps.</p>
+              <h3>Who it's shared with</h3>
+              <p>Other users see your name, photo and listings. Google Firebase stores the app's data. When you tap AI auto-fill, the photos you chose are sent to Anthropic's Claude to suggest listing details; nothing is sent otherwise.</p>
+              <h3>Deleting your data</h3>
+              <p>Tap Delete Account in your Profile to permanently delete your account and data.</p>
               <h3>Contact Us</h3>
-              <p>For questions about this Privacy Policy, please contact us at privacy@swipecity.app</p>
+              <p>Full policy: {LEGAL_SITE.replace('https://', '')}/privacy. Questions? Email us at {SUPPORT_EMAIL}.</p>
             </div>
           </div>
         </div>
@@ -8992,7 +8983,7 @@ if (!appState.showAddItem) {
               <p>The following items are prohibited: illegal items, weapons, drugs, stolen goods, adult content, live animals (with exceptions), and items that infringe intellectual property rights.</p>
               
               <h3>Contact Us</h3>
-              <p>For questions about these Terms, please contact us at legal@swipecity.app</p>
+              <p>Full terms: {LEGAL_SITE.replace('https://', '')}/terms. Questions? Email us at {SUPPORT_EMAIL}.</p>
             </div>
           </div>
         </div>
