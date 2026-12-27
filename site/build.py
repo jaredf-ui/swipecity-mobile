@@ -9,7 +9,7 @@ Contact details live in CONTACT below and in apps/web/src/config/contact.js (kee
 import html, pathlib
 
 CONTACT = {
-    "email": "__SUPPORT_EMAIL__",  # owner to choose; build refuses to run until it is set
+    "email": "swipecityllc@gmail.com",  # owner to choose; build refuses to run until it is set
     "operator": "SwipeCity LLC",
     "updated": "December 27, 2026",
 }
