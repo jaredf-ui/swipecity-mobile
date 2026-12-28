@@ -70,7 +70,7 @@ local marketplace, swipe shopping, buy sell app, classified ads, second hand ite
 ## Contact Information
 - **Support URL**: https://github.com/jaredfeeny/swipecity-mobile/issues
 - **Privacy Policy URL**: [Will be added when hosted]
-- **Support Email**: help@swipecity.app
+- **Support Email**: swipecityllc@gmail.com
 
 ## Store Optimization
 - **App Store Optimization (ASO)** ready

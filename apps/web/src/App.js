@@ -24,6 +24,8 @@ import { publishListing } from './utils/publishListing';
 import { T, badgeFor } from './theme';
 import Glyph from './components/Glyph';
 import SafetySheet from './components/SafetySheet';
+import { SUPPORT_EMAIL, LEGAL_SITE } from './config/contact';
+import { SCREENSHOT_DEMO, DEMO_ITEMS, SCREENSHOT_START } from './config/screenshotDemo';
 
 // Safely parse a JSON value from localStorage. `|| '{}'` only covers a MISSING
 // key, not a corrupt/truncated value — an unguarded JSON.parse in a render or
@@ -104,65 +106,6 @@ const downscaleDataUrl = (dataUrl, maxDim = 1200, quality = 0.7) => new Promise(
 });
 
 // Inline shared data for Capacitor compatibility
-const mockItems = [
-  {
-    id: '1',
-    title: "Nike Air Jordans",
-    price: 250,
-    image_url: "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=400&h=400&fit=crop",
-    seller_name: "Mike Chen",
-    seller_rating: 4.8,
-    seller_reviews: 127,
-    distance: "2.3 miles",
-    description: "Barely worn, size 10.5. Original box included.",
-    condition: "Like New",
-    likes_count: 47,
-    category: "sneakers",
-    city: "Raleigh, NC",
-    seller_id: "seller1",
-    verified: true,
-    seller_interested: true,
-    algorithmScore: 0.95
-  },
-  {
-    id: '2',
-    title: "Vintage Denim Jacket",
-    price: 85,
-    image_url: "https://images.unsplash.com/photo-1544966503-7cc5ac882d5d?w=400&h=400&fit=crop",
-    seller_name: "Sarah Johnson",
-    seller_rating: 4.6,
-    seller_reviews: 89,
-    distance: "1.8 miles",
-    description: "Classic 90s style, perfect condition.",
-    condition: "Good",
-    likes_count: 12,
-    category: "vintage",
-    city: "Durham, NC",
-    seller_id: "seller2",
-    verified: true,
-    seller_interested: false,
-    algorithmScore: 0.88
-  },
-  {
-    id: '3',
-    title: "MacBook Pro 13-inch",
-    price: 1200,
-    image_url: "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=400&fit=crop",
-    seller_name: "Tech Guru",
-    seller_rating: 4.9,
-    seller_reviews: 203,
-    distance: "0.8 miles",
-    description: "2020 model, excellent condition, includes charger.",
-    condition: "Excellent",
-    likes_count: 89,
-    category: "electronics",
-    city: "Cary, NC",
-    seller_id: "seller3",
-    verified: false,
-    seller_interested: true,
-    algorithmScore: 0.92
-  }
-];
 
 
 const categories = [
@@ -448,7 +391,7 @@ const SwipeMarketplace = () => {
   }
   
   const [appState, setAppState] = useState({
-    currentMode: 'buyer',
+    currentMode: SCREENSHOT_START.mode, // 'buyer' except in the screenshot-only build
     currentView: 'swipe', // swipe, chats, profile
     currentItemIndex: 0,
     showAuthModal: false, // Only show when user tries protected actions
@@ -774,8 +717,10 @@ const SwipeMarketplace = () => {
   });
 
   const items = useMemo(() => {
-    // Use seeded items if available, otherwise fall back to mockItems
-    let sourceItems = seededItems.length > 0 ? seededItems : mockItems;
+    // Real listings only. The built-in sample listings were removed for launch:
+    // an empty feed shows "Nothing for sale yet" instead of fake items.
+    // (SCREENSHOT_DEMO is a simulator-only build used for App Store screenshots.)
+    let sourceItems = SCREENSHOT_DEMO ? DEMO_ITEMS : seededItems.filter(item => !isSampleItem(item));
 
     // Don't show the user their OWN listings in the buy feed.
     if (user?.uid) {
@@ -4004,8 +3949,9 @@ if (!appState.showAddItem) {
                 </>
               ) : (
                 <>
-                  <h2 style={{ margin: '0 0 12px', fontSize: '22px', fontWeight: 800 }}>You've seen everything nearby</h2>
-                  <p style={{ marginBottom: '20px' }}>Check back later for new listings</p>
+                  <h2 style={{ margin: '0 0 12px', fontSize: '22px', fontWeight: 800 }}>{items.length === 0 ? 'Nothing for sale near you yet' : "You've seen everything nearby"}</h2>
+                  <p style={{ marginBottom: '20px' }}>{items.length === 0 ? 'Be the first: tap Sell to list something.' : 'Check back later for new listings'}</p>
+                  {items.length > 0 && (
                   <button
                     onClick={() => updateState({ currentItemIndex: 0 })}
                     style={{
@@ -4023,6 +3969,7 @@ if (!appState.showAddItem) {
                   >
                     Start Over
                   </button>
+                  )}
                 </>
               )}
             </div>
@@ -6226,11 +6173,10 @@ if (!appState.showAddItem) {
               const savedListing = published.item;
 
               // Surface it in the buyer feed immediately. Merge onto the CURRENT
-              // feed (seeded items, or the mock fallback when seeded is empty) so
+              // feed so
               // the feed never collapses to just this one item.
               setSeededItems(prev => {
-                const base = (prev && prev.length > 0) ? prev : mockItems;
-                return [savedListing, ...base];
+                return [savedListing, ...(prev || [])];
               });
 
               // Add to user listings
@@ -8898,31 +8844,21 @@ if (!appState.showAddItem) {
               </button>
             </div>
             <div style={{ fontSize: '14px', lineHeight: '1.5', color: '#111111' }}>
-              <p><strong>Last Updated:</strong> August 2025</p>
-              
-              <h3>Introduction</h3>
-              <p>SwipeCity respects your privacy and is committed to protecting your personal information. This Privacy Policy explains how we collect, use, and protect your information when you use the SwipeCity mobile application.</p>
-              
-              <h3>Information We Collect</h3>
-              <h4>Personal Information</h4>
+              <p><strong>Last Updated:</strong> December 2026</p>
+              <h3>What we collect</h3>
               <ul>
-                <li><strong>Account Information:</strong> Email address, display name, and profile photo</li>
-                <li><strong>Profile Data:</strong> Shopping preferences, categories of interest, and onboarding responses</li>
-                <li><strong>User-Generated Content:</strong> Items you list for sale, photos you upload, and messages you send</li>
+                <li><strong>Account:</strong> your email address, name and optional profile photo</li>
+                <li><strong>Listings and messages:</strong> photos, details and the city you choose for listings, and your chats</li>
+                <li><strong>Activity:</strong> listings you like, save or pass on, interests, and the feed preferences you pick</li>
+                <li><strong>Safety:</strong> reports you make and people or listings you block</li>
               </ul>
-              
-              <h4>Usage Information</h4>
-              <ul>
-                <li><strong>App Activity:</strong> Items you view, like, or save</li>
-                <li><strong>Device Information:</strong> Device type, operating system, and app version</li>
-                <li><strong>Performance Data:</strong> App crashes and usage statistics (anonymized)</li>
-              </ul>
-              
-              <h3>How We Use Your Information</h3>
-              <p>We use your information to provide and improve the SwipeCity marketplace experience, enable communication between users, personalize your experience, and ensure platform safety.</p>
-              
+              <p>We don't collect your location, contacts, payment details or advertising identifiers, we don't show ads, and we don't sell your data or track you across other apps.</p>
+              <h3>Who it's shared with</h3>
+              <p>Other users see your name, photo and listings. Google Firebase stores the app's data. When you tap AI auto-fill, the photos you chose are sent to Anthropic's Claude to suggest listing details; nothing is sent otherwise.</p>
+              <h3>Deleting your data</h3>
+              <p>Tap Delete Account in your Profile to permanently delete your account and data.</p>
               <h3>Contact Us</h3>
-              <p>For questions about this Privacy Policy, please contact us at privacy@swipecity.app</p>
+              <p>Full policy: {LEGAL_SITE.replace('https://', '')}/privacy. Questions? Email us at {SUPPORT_EMAIL}.</p>
             </div>
           </div>
         </div>
@@ -8992,7 +8928,7 @@ if (!appState.showAddItem) {
               <p>The following items are prohibited: illegal items, weapons, drugs, stolen goods, adult content, live animals (with exceptions), and items that infringe intellectual property rights.</p>
               
               <h3>Contact Us</h3>
-              <p>For questions about these Terms, please contact us at legal@swipecity.app</p>
+              <p>Full terms: {LEGAL_SITE.replace('https://', '')}/terms. Questions? Email us at {SUPPORT_EMAIL}.</p>
             </div>
           </div>
         </div>

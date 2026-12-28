@@ -62,16 +62,16 @@ marketplace,local,buy,sell,swipe,shop,deals,secondhand,thrift,community,classifi
 ## Support Information
 
 ### Support URL
-https://swipecity.app/support
+https://swipecity-marketplace.web.app/support
 
 ### Marketing URL (Optional)
-https://swipecity.app
+(none; leave blank)
 
 ### Privacy Policy URL
-https://swipecity.app/privacy
+https://swipecity-marketplace.web.app/privacy
 
 ### Terms of Use URL (Optional)
-https://swipecity.app/terms
+https://swipecity-marketplace.web.app/terms
 
 ## App Review Information
 
