@@ -22,7 +22,9 @@ export class NativeHttpService {
    * @returns {Promise} Response promise
    */
   async request(config) {
-    const { url, method = 'GET', headers = {}, data, params } = config;
+    // dataType 'file': `data` is a base64 string that must be sent as raw bytes
+    // (photo uploads). Capacitor decodes it natively; on web we decode it here.
+    const { url, method = 'GET', headers = {}, data, params, dataType } = config;
     
     console.log(`[HTTP] Starting request - Method: ${method}, URL: ${url}`);
     console.log(`[HTTP] Config:`, config);
@@ -49,6 +51,7 @@ export class NativeHttpService {
           method: method.toUpperCase(),
           headers: headers,
         };
+        if (dataType) options.dataType = dataType;
 
         // Add data for non-GET requests
         if (data && ['POST', 'PUT', 'PATCH'].includes(method.toUpperCase())) {
@@ -95,7 +98,12 @@ export class NativeHttpService {
         };
 
         if (data && ['POST', 'PUT', 'PATCH'].includes(method.toUpperCase())) {
-          if (typeof data === 'string') {
+          if (dataType === 'file' && typeof data === 'string') {
+            const bin = atob(data);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            options.body = bytes;
+          } else if (typeof data === 'string') {
             options.body = data;
           } else {
             options.body = JSON.stringify(data);

@@ -627,9 +627,10 @@ export class FirebaseNativeService {
    * Two things that were previously broken/missing and are now fixed:
    * 1. The iOS HTTP layer (nativeHttp/Capacitor) can only send TEXT, not binary.
    *    The old code POSTed the base64 STRING with Content-Type image/jpeg, so
-   *    Storage saved the base64 text verbatim and it rendered as garbage. We now
-   *    send the `Content-Transfer-Encoding: base64` header so Storage decodes the
-   *    body into real image bytes.
+   *    Storage saved the base64 text verbatim and it rendered as a broken image.
+   *    A `Content-Transfer-Encoding: base64` header did NOT fix it (Storage
+   *    ignores it). We now pass `dataType: 'file'`, so Capacitor decodes the
+   *    base64 into real bytes natively (nativeHttp does the same on web).
    * 2. We read the download token from the upload RESPONSE and build the URL with
    *    it. Without `?alt=media&token=...`, other users get a 403. If several
    *    tokens are returned (comma-separated) we use the first.
@@ -654,10 +655,11 @@ export class FirebaseNativeService {
         {
           headers: {
             'Authorization': `Bearer ${this.idToken}`,
-            'Content-Type': contentType,
-            // Tell Storage the body is base64 so it decodes to real bytes.
-            'Content-Transfer-Encoding': 'base64'
-          }
+            'Content-Type': contentType
+          },
+          // Send real image bytes. Storage ignores Content-Transfer-Encoding and
+          // stored the base64 TEXT, which showed as a broken image (Dec 2026).
+          dataType: 'file'
         }
       );
 
