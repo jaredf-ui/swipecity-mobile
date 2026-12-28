@@ -1,6 +1,6 @@
 # iOS 1.0 resubmission: App Store Connect values (Dec 2026)
 
-Everything to paste into App Store Connect for SwipeCity Marketplace 1.0 (build 5).
+Everything to paste into App Store Connect for SwipeCity Marketplace 1.0 (build 7).
 The reviewer password lives only in `scripts/app-review-account.local.json` (git-ignored). Never paste it anywhere else.
 
 ## App Information / version page
@@ -13,7 +13,7 @@ The reviewer password lives only in `scripts/app-review-account.local.json` (git
 | Copyright | 2026 SwipeCity LLC |
 | Screenshots, iPhone 6.9" | `app_store_assets/screenshots/iphone-6.9/` 1-armchair, 2-bike, 3-turntable, 4-guitar, 5-sell (1320x2868) |
 | iPad screenshots | Not needed: the app is iPhone-only (TARGETED_DEVICE_FAMILY = 1) |
-| Build | 1.0 (5), uploaded from Xcode (Product > Archive > Distribute) |
+| Build | 1.0 (7), uploaded from Xcode (Product > Archive > Distribute) |
 
 ## Age rating (new questionnaire)
 
@@ -52,7 +52,7 @@ Optional "auto-fill" on the Sell screen sends the listing photo to an AI service
 ## Resolution Center reply (to the Oct 2025 rejection)
 
 ```
-Thank you for the review. We have addressed each issue in build 1.0 (5):
+Thank you for the review. We have addressed each issue in build 1.0 (7):
 
 Guideline 2.3.3 (Accurate Metadata): SwipeCity is now an iPhone-only app, so iPad screenshots are no longer used. The new iPhone screenshots show the app's actual screens.
 
@@ -71,4 +71,4 @@ A demo account is included in App Review Information. Thank you.
 
 1. Real items in the feed: list 3-5 real things from your own account (the live feed is empty otherwise).
 2. Test on your iPhone (Xcode Run), including the new icon.
-3. Archive and upload build 5 from Xcode, then pick it on the version page.
+3. Archive and upload build 7 from Xcode, then pick it on the version page.
