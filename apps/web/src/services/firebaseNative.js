@@ -947,10 +947,11 @@ export class FirebaseNativeService {
   // Authenticated Firestore request with 401 -> refresh -> retry-once.
   async _fsRequest(method, url, body) {
     try { await this.ensureValidToken(); } catch (e) { /* may be an unauth read */ }
-    const headers = {
-      'Authorization': this.idToken ? `Bearer ${this.idToken}` : undefined,
-      'Content-Type': 'application/json'
-    };
+    // No Authorization header at all when signed out: on the web, fetch sends
+    // an undefined value as the literal text "undefined", which Firestore
+    // rejects (403), so logged-out web visitors saw an empty feed.
+    const headers = { 'Content-Type': 'application/json' };
+    if (this.idToken) headers['Authorization'] = `Bearer ${this.idToken}`;
     const call = () => {
       if (method === 'GET') return nativeHttp.get(url, { headers });
       if (method === 'PATCH') return nativeHttp.patch(url, body, { headers });

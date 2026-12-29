@@ -21,6 +21,8 @@ import CloseButton from './components/CloseButton';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorScreen from './components/ErrorScreen';
 import { publishListing } from './utils/publishListing';
+import { shareListing, sharedItemIdFromUrl } from './utils/shareListing';
+import { isPhotoAllowed, warmUpPhotoCheck, BLOCKED_PHOTO_MESSAGE } from './utils/photoCheck';
 import { T, badgeFor } from './theme';
 import Glyph from './components/Glyph';
 import SafetySheet from './components/SafetySheet';
@@ -716,6 +718,9 @@ const SwipeMarketplace = () => {
     }
   });
 
+  // A listing opened from a shared link (?item=<id>) shows first in the feed.
+  const [sharedItemId] = useState(() => sharedItemIdFromUrl());
+
   const items = useMemo(() => {
     // Real listings only. The built-in sample listings were removed for launch:
     // an empty feed shows "Nothing for sale yet" instead of fake items.
@@ -812,8 +817,10 @@ const SwipeMarketplace = () => {
           milesAway
         };
       })
-      .sort((a, b) => (b.algorithmScore || 0) - (a.algorithmScore || 0));
-  }, [user?.preferences?.categories, user?.preferences?.minPrice, user?.preferences?.maxPrice, user?.preferences?.conditionPreference, user?.uid, user?.blockedUsers, user?.hiddenItems, seededItems, appState.selectedCities, appState.blockedUsers, appState.hiddenItems, appState.reportedItems]);
+      .sort((a, b) => (b.algorithmScore || 0) - (a.algorithmScore || 0))
+      // Opened from a shared link (?item=<id>): that listing goes first.
+      .sort((a, b) => (b.id === sharedItemId) - (a.id === sharedItemId));
+  }, [sharedItemId, user?.preferences?.categories, user?.preferences?.minPrice, user?.preferences?.maxPrice, user?.preferences?.conditionPreference, user?.uid, user?.blockedUsers, user?.hiddenItems, seededItems, appState.selectedCities, appState.blockedUsers, appState.hiddenItems, appState.reportedItems]);
   const currentItem = items[appState.currentItemIndex] || null;
 
   const updateState = useCallback((updates) => {
@@ -1685,6 +1692,10 @@ const addListingPhotos = useCallback(async (fileList, source = 'camera') => {
       // Downscale library photos (camera photos already arrive downscaled) so
       // listings/saved items stay small enough to persist.
       const dataUrl = await downscaleDataUrl(rawDataUrl, 1200, 0.7);
+      if (!(await isPhotoAllowed(dataUrl))) {
+        alert(BLOCKED_PHOTO_MESSAGE);
+        continue;
+      }
       newImages.push({
         file,
         url: dataUrl,
@@ -1772,6 +1783,7 @@ const addListingPhotos = useCallback(async (fileList, source = 'camera') => {
       return;
     }
     if (!dataUrl) return;
+    if (!(await isPhotoAllowed(dataUrl))) { alert(BLOCKED_PHOTO_MESSAGE); return; }
 
     const newImage = {
       file: null,
@@ -1815,6 +1827,7 @@ const addListingPhotos = useCallback(async (fileList, source = 'camera') => {
       return;
     }
     if (!dataUrl) return;
+    if (!(await isPhotoAllowed(dataUrl))) { alert(BLOCKED_PHOTO_MESSAGE); return; }
 
     // Upload to Firebase Storage and keep only the (tiny) URL. Storing the
     // base64 photo in the user object overflowed localStorage and crashed the
@@ -2665,6 +2678,12 @@ useEffect(() => {
     }
   }
 }, [updateState]);
+
+  // Load the photo safety model when the listing form opens, so the first
+  // photo check is quick.
+  useEffect(() => {
+    if (appState.showAddItem) warmUpPhotoCheck();
+  }, [appState.showAddItem]);
 
   // Clear chats on sign-out. (Signed-in loading/polling is the shared-chat
   // effect next to openChat; it re-runs when the mode changes.)
@@ -3919,6 +3938,25 @@ if (!appState.showAddItem) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
                       {typeof currentItem.likes_count === 'number' && (
                         <span style={{ color: T.muted, fontSize: '13px', fontWeight: 600 }}>{currentItem.likes_count} likes</span>
+                      )}
+                      {!isSampleItem(currentItem) && (
+                        <button
+                          type="button"
+                          aria-label="Share this listing"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onMouseDown={(e) => e.stopPropagation()}
+                          onTouchStart={(e) => e.stopPropagation()}
+                          onClick={async (e) => {
+                            e.stopPropagation();
+                            const result = await shareListing(currentItem);
+                            if (result === 'copied') showToast('Link copied');
+                            else if (result === 'failed') showToast("Couldn't share this one");
+                          }}
+                          style={{ display: 'flex', alignItems: 'center', gap: '6px', background: T.paper, color: T.ink, border: `2px solid ${T.ink}`, borderRadius: '999px', padding: '6px 12px', fontSize: '13px', fontWeight: 700, cursor: 'pointer' }}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+                          Share
+                        </button>
                       )}
                     </div>
                   </div>
@@ -6505,7 +6543,8 @@ if (!appState.showAddItem) {
                             
                             files.forEach(file => {
                               const reader = new FileReader();
-                              reader.onload = (event) => {
+                              reader.onload = async (event) => {
+                                if (!(await isPhotoAllowed(event.target.result))) { alert(BLOCKED_PHOTO_MESSAGE); return; }
                                 const newImage = {
                                   file: file,
                                   url: event.target.result,
@@ -6773,6 +6812,7 @@ if (!appState.showAddItem) {
                       reader.onload = async (event) => {
                         const imageUrl = event.target.result;
                         console.log('📷 [ANDROID] Photo loaded, size:', imageUrl.length, 'bytes');
+                        if (!(await isPhotoAllowed(imageUrl))) { alert(BLOCKED_PHOTO_MESSAGE); return; }
                         
                         // Get fresh user data from localStorage
                         const currentUser = safeParseLocal('swipecity_demo_user');
@@ -7570,6 +7610,7 @@ if (!appState.showAddItem) {
                     reader.onload = async (event) => {
                       const imageUrl = event.target.result;
                       console.log('📷 Photo loaded, updating user profile...');
+                      if (!(await isPhotoAllowed(imageUrl))) { alert(BLOCKED_PHOTO_MESSAGE); return; }
                       
                       // Update the current user profile with the new photo (preserve onboarding status)
                       const currentUser = safeParseLocal('swipecity_demo_user');

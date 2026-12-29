@@ -25,6 +25,7 @@
     "@capacitor/cli": "^7.6.11",
     "@capacitor/core": "^7.6.11",
     "@capacitor/ios": "^7.6.11",
-    "@capacitor/keyboard": "7.0.6"
+    "@capacitor/keyboard": "7.0.6",
+    "@capacitor/share": "^7.0.4"
   }
 }
