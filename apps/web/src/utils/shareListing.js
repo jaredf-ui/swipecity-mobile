@@ -1,6 +1,8 @@
 // Share a listing to Messages, Instagram, etc. via the native share sheet
 // (Capacitor Share on iPhone/Android, Web Share or copy-link on the web).
 // The link opens the SwipeCity web app with that listing first in the feed.
+// Owner decision Dec 29, 2026: keep this web link until the app is approved,
+// then point shares at the App Store page (SwipeCity stays phone-first).
 import { Share } from '@capacitor/share';
 import { LEGAL_SITE } from '../config/contact';
 
