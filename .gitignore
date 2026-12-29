@@ -35,3 +35,10 @@ yarn-error.log*
 scripts/test-accounts.local.json
 scripts/app-review-account.local.json
 apps/web/public/demo/
+
+# fastlane: App Store Connect API key and build output
+ios/App/fastlane/asc-api-key.local.json
+*.p8
+build-ios/
+ios/App/fastlane/report.xml
+ios/App/fastlane/README.md

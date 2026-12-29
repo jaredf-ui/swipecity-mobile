@@ -1,0 +1,63 @@
+# SwipeCity iOS release lanes. Run from ios/App:
+#
+#   fastlane ios check    # web build + sync + local Release build, no upload
+#   fastlane ios upload   # same, then uploads the build to App Store Connect
+#
+# `upload` sends a build to App Store Connect (TestFlight). It never submits
+# for review and never changes App Store metadata or screenshots.
+#
+# One-time setup for `upload` (owner): App Store Connect > Users and Access >
+# Integrations > App Store Connect API > generate a key with the "App Manager"
+# role, download the .p8, then create ios/App/fastlane/asc-api-key.local.json:
+#   { "key_id": "...", "issuer_id": "...", "key_filepath": "/path/to/AuthKey_XXXX.p8" }
+# That file is gitignored. Never commit the .p8 or the json.
+
+default_platform(:ios)
+
+REPO_ROOT = File.expand_path("../../..", __dir__)
+API_KEY_JSON = File.expand_path("asc-api-key.local.json", __dir__)
+
+platform :ios do
+  private_lane :web_build_and_sync do
+    # Clear fastlane's Ruby gem paths so CocoaPods (run by cap sync) uses its own.
+    sh("env -u GEM_HOME -u GEM_PATH -u RUBYOPT -u RUBYLIB -u BUNDLE_GEMFILE -u BUNDLE_BIN_PATH " \
+       "bash -c \"cd '#{REPO_ROOT}' && npm run build:web && npx cap sync ios\"")
+  end
+
+  private_lane :asc_key do
+    UI.user_error!("Missing #{API_KEY_JSON} (see the setup note at the top of the Fastfile)") unless File.exist?(API_KEY_JSON)
+    cfg = JSON.parse(File.read(API_KEY_JSON))
+    app_store_connect_api_key(key_id: cfg["key_id"], issuer_id: cfg["issuer_id"], key_filepath: cfg["key_filepath"])
+  end
+
+  desc "Build the web app, sync iOS and make a local Release build (no upload)"
+  lane :check do
+    web_build_and_sync
+    build_app(
+      workspace: "App.xcworkspace",
+      scheme: "App",
+      configuration: "Release",
+      skip_archive: true,
+      skip_codesigning: true,
+      destination: "generic/platform=iOS Simulator"
+    )
+  end
+
+  desc "Bump the build number past App Store Connect's latest, build and upload to TestFlight"
+  lane :upload do
+    asc_key
+    web_build_and_sync
+    latest = latest_testflight_build_number(app_identifier: "com.jaredfeeny.swipecity")
+    increment_build_number(xcodeproj: "App.xcodeproj", build_number: latest + 1)
+    build_app(
+      workspace: "App.xcworkspace",
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "#{REPO_ROOT}/build-ios",
+      clean: true
+    )
+    upload_to_testflight(skip_waiting_for_build_processing: true, skip_submission: true)
+    UI.success("Uploaded build #{latest + 1}. Attach it to the version in App Store Connect when ready.")
+  end
+end
