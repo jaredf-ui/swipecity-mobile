@@ -12,6 +12,10 @@ import { AuthProvider } from './contexts/AuthContextNative';
 
 // Import the main app
 import App from './App';
+import { initMonitoring } from './services/monitoring';
+
+// Crash reports (no-op until SENTRY_DSN is set in services/monitoring.js).
+initMonitoring();
 
 // Store builds: silence routine logs. Many of them include emails, user ids
 // and message text that shouldn't end up in device logs. Warnings and errors

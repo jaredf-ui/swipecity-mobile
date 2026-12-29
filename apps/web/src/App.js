@@ -22,6 +22,7 @@ import LoadingScreen from './components/LoadingScreen';
 import ErrorScreen from './components/ErrorScreen';
 import { publishListing } from './utils/publishListing';
 import { shareListing, sharedItemIdFromUrl } from './utils/shareListing';
+import { setMonitoringUser, reportError } from './services/monitoring';
 import { isPhotoAllowed, warmUpPhotoCheck, BLOCKED_PHOTO_MESSAGE } from './utils/photoCheck';
 import { T, badgeFor } from './theme';
 import Glyph from './components/Glyph';
@@ -2678,6 +2679,9 @@ useEffect(() => {
     }
   }
 }, [updateState]);
+
+  // Crash reports carry only the anonymous uid (no-op until Sentry is set up).
+  useEffect(() => { setMonitoringUser(user?.uid || null); }, [user?.uid]);
 
   // Load the photo safety model when the listing form opens, so the first
   // photo check is quick.
@@ -9006,6 +9010,7 @@ class ErrorBoundary extends Component {
 
   componentDidCatch(error, errorInfo) {
     console.error('❌ React Error Boundary caught error:', error, errorInfo);
+    reportError(error, { componentStack: errorInfo?.componentStack });
     console.error('❌ Error stack:', error.stack);
     console.error('❌ Component stack:', errorInfo.componentStack);
     
