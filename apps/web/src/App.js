@@ -7,7 +7,7 @@ import SkeletonCard from './components/SkeletonCard';
 import { SwipeFeedback, LoadingSpinner, MatchSuccessAnimation } from './components/SwipeFeedback';
 import { DataService } from './utils/dataIntegration';
 import { testImageGeneration } from './utils/dataSeeding';
-import { SUPPORTED_CITIES } from './data/cities';
+import { SUPPORTED_CITIES, NEARBY_MILES, milesToNearestChosen } from './data/cities';
 // Firebase Auth Integration - Safe version with fallbacks
 import { useAuth } from './contexts/AuthContextNative';
 import AuthModal from './components/AuthModal';
@@ -738,11 +738,16 @@ const SwipeMarketplace = () => {
     // selection means "all cities" so the feed is never accidentally empty.
     // Listings carry their city as either `city` (seller-posted) or `location`
     // (seeded data) — check both.
+    // Nearby cities count too: a Raleigh buyer also sees Cary, Durham and
+    // Chapel Hill listings (within NEARBY_MILES, city center to city center).
     const cityFilter = appState.selectedCities;
     if (cityFilter && cityFilter.length > 0) {
-      sourceItems = sourceItems.filter(item =>
-        cityFilter.includes(item.city || item.location)
-      );
+      sourceItems = sourceItems.filter(item => {
+        const place = item.city || item.location;
+        if (cityFilter.includes(place)) return true;
+        const miles = milesToNearestChosen(place, cityFilter);
+        return miles !== null && miles <= NEARBY_MILES;
+      });
     }
 
     // Load learned swipe preferences
@@ -793,12 +798,18 @@ const SwipeMarketplace = () => {
         if (Number.isFinite(price) && (price < budgetMin || price > budgetMax)) finalScore *= 0.1;
         if (allowedConditions && item.condition && !allowedConditions.includes(item.condition)) finalScore *= 0.1;
 
+        // Nearest first: listings in the buyer's own city keep full score,
+        // nearby cities lose up to 40% at NEARBY_MILES.
+        const milesAway = milesToNearestChosen(item.city || item.location, cityFilter);
+        if (milesAway !== null) finalScore *= 1 - 0.4 * Math.min(milesAway, NEARBY_MILES) / NEARBY_MILES;
+
         const learnedWeight = categorySwipeData ? Math.min(categorySwipeData.total / 20, 0.7) : 0;
         finalScore = (finalScore * (1 - learnedWeight)) + (learnedScore * 0.8 * learnedWeight);
 
         return {
           ...item,
-          algorithmScore: finalScore
+          algorithmScore: finalScore,
+          milesAway
         };
       })
       .sort((a, b) => (b.algorithmScore || 0) - (a.algorithmScore || 0));
@@ -3350,7 +3361,7 @@ if (!appState.showAddItem) {
             <div style={{ fontSize: '13px', opacity: 0.85, marginBottom: '12px' }}>
               {(!appState.selectedCities || appState.selectedCities.length === 0)
                 ? 'No cities selected — you\'ll see listings from everywhere.'
-                : `${appState.selectedCities.length} ${appState.selectedCities.length === 1 ? 'city' : 'cities'} selected.`}
+                : `${appState.selectedCities.length} ${appState.selectedCities.length === 1 ? 'city' : 'cities'} selected, plus anything within ${NEARBY_MILES} miles.`}
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'center' }}>
               {SUPPORTED_CITIES.map((city) => {
@@ -3899,6 +3910,9 @@ if (!appState.showAddItem) {
                         <span style={{ display: 'flex', alignItems: 'center', gap: '8px', color: T.ink, fontSize: '14px', fontWeight: 600 }}>
                           <span aria-hidden="true" style={{ width: '26px', height: '26px', borderRadius: '50%', background: b.color, fontSize: '13px', fontWeight: 900, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{b.letter}</span>
                           {place || 'Location not specified'}
+                          {currentItem.milesAway >= 1 && (
+                            <span style={{ color: T.muted, fontWeight: 500 }}>· {Math.round(currentItem.milesAway)} mi away</span>
+                          )}
                         </span>
                       );
                     })()}
@@ -4840,7 +4854,7 @@ if (!appState.showAddItem) {
                 <p style={{ margin: '0 0 15px 0', fontSize: '12px', color: '#4A4A4A' }}>
                   {(!appState.selectedCities || appState.selectedCities.length === 0)
                     ? 'Showing all cities. Tap cities to shop only those.'
-                    : `Showing ${appState.selectedCities.length} ${appState.selectedCities.length === 1 ? 'city' : 'cities'}.`}
+                    : `Showing ${appState.selectedCities.length} ${appState.selectedCities.length === 1 ? 'city' : 'cities'}, plus anything within ${NEARBY_MILES} miles.`}
                 </p>
                 <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                   {SUPPORTED_CITIES.map((city) => {
