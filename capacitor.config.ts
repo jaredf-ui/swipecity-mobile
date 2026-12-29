@@ -26,6 +26,8 @@ const config: CapacitorConfig = {
   plugins: {
     // Android: keep the WebView usable above the docked IME in edge-to-edge mode.
     Keyboard: { resizeOnFullScreen: true },
+    // Show push alerts with sound even while the app is open.
+    FirebaseMessaging: { presentationOptions: ['alert', 'badge', 'sound'] },
     SplashScreen: {
       launchShowDuration: 500,
       launchAutoHide: true,

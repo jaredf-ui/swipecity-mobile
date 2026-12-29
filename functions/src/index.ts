@@ -292,3 +292,4 @@ export const cleanupUserData = functions.auth.user().onDelete(async (user) => {
   console.log(`Cleaned up data for deleted user ${userId}:`, JSON.stringify(results));
 });
 export { suggestListing } from './suggestListing';
+export { pushOnNewInterest, pushOnInterestAccepted, pushOnNewMessage } from './push';

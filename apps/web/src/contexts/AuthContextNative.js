@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import firebaseNative from '../services/firebaseNative';
+import { unregisterPush } from '../services/push';
 
 // Guard every localStorage write. A large value (e.g. a profile-photo data URL)
 // can exceed the WebView's ~5MB quota; an uncaught QuotaExceededError would
@@ -254,6 +255,8 @@ export const AuthProvider = ({ children }) => {
     console.log('🔓 Starting signOut process...');
     
     try {
+      // Stop this phone getting the account's push alerts after sign-out.
+      await unregisterPush(firebaseNative);
       console.log('🔓 Calling firebaseNative.signOut()...');
       await firebaseNative.signOut();
       console.log('🔓 Firebase signOut completed successfully');

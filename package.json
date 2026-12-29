@@ -20,6 +20,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@capacitor-firebase/messaging": "^7.5.0",
     "@capacitor/android": "^7.6.11",
     "@capacitor/camera": "^7.0.5",
     "@capacitor/cli": "^7.6.11",

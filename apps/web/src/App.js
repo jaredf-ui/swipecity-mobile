@@ -21,6 +21,7 @@ import CloseButton from './components/CloseButton';
 import LoadingScreen from './components/LoadingScreen';
 import ErrorScreen from './components/ErrorScreen';
 import { publishListing } from './utils/publishListing';
+import { registerForPush, onPushTap } from './services/push';
 import { T, badgeFor } from './theme';
 import Glyph from './components/Glyph';
 import SafetySheet from './components/SafetySheet';
@@ -1979,7 +1980,10 @@ const handleExpressInterest = useCallback((item, { quiet = false } = {}) => {
   if (hasRealSeller && myUid && item.seller_id !== myUid) {
     firebaseNative.createInterest(newInterest).then(res => {
       if (!res?.success) console.warn('createInterest failed:', res?.error);
-      else setAppState(prev => ({
+      else {
+      // Good moment to ask for alerts: they want to hear back from the seller.
+      registerForPush(firebaseNative, { prompt: true });
+      setAppState(prev => ({
         ...prev,
         myInterests: [
           {
@@ -1990,6 +1994,7 @@ const handleExpressInterest = useCallback((item, { quiet = false } = {}) => {
           ...(prev.myInterests || []).filter(i => i.id !== res.interest.id)
         ]
       }));
+      }
     }).catch(err => console.warn('createInterest failed:', err?.message));
   }
 
@@ -2665,6 +2670,21 @@ useEffect(() => {
     }
   }
 }, [updateState]);
+
+  // Push notifications (off unless PUSH_ENABLED). On sign-in, refresh this
+  // device's token if the user already allowed alerts; never prompts here.
+  // Tapping an alert opens the seller's interests or the chats list.
+  useEffect(() => {
+    if (!user?.uid) return;
+    registerForPush(firebaseNative);
+    onPushTap((data) => {
+      if (data.type === 'interest') {
+        updateState({ currentMode: 'seller', currentView: 'swipe', showChats: false, activeChat: null });
+      } else if (data.type === 'message' || data.type === 'accepted') {
+        updateState({ currentMode: data.mode === 'seller' ? 'seller' : 'buyer', currentView: 'chats', showChats: true, showProfile: false });
+      }
+    });
+  }, [user?.uid, updateState]);
 
   // Clear chats on sign-out. (Signed-in loading/polling is the shared-chat
   // effect next to openChat; it re-runs when the mode changes.)
@@ -6185,6 +6205,8 @@ if (!appState.showAddItem) {
                 return;
               }
               const savedListing = published.item;
+              // Ask for alerts so the seller hears about interested buyers.
+              registerForPush(firebaseNative, { prompt: true });
 
               // Surface it in the buyer feed immediately. Merge onto the CURRENT
               // feed so
